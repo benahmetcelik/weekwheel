@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'chore.dart';
 
 /// Plain-JSON backup: {"app":"weekwheel","v":1,"chores":[...]}. Import is all-or-nothing and validated.
-String exportBackup(Iterable<Chore> chores) =>
-    const JsonEncoder.withIndent(' ').convert({'app': 'weekwheel', 'v': kBackupVersion, 'chores': [for (final c in chores) c.toJson()]});
+String exportBackup(Iterable<Chore> chores) => const JsonEncoder.withIndent(' ').convert({
+  'app': 'weekwheel',
+  'v': kBackupVersion,
+  'chores': [for (final c in chores) c.toJson()],
+});
 
 const _maxBytes = 400 * 1024;
 

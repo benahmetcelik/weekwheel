@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		2B17A5E2C98638D9699C60A3 /* chime_soft.wav in Resources */ = {isa = PBXBuildFile; fileRef = 241BDBA5AF276765A666BF75 /* chime_soft.wav */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		3E06CEB8A9581607E5587819 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9BE9EF489ADBA4E4F3155935 /* Foundation.framework */; };
@@ -20,7 +21,9 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A6CFCC90E5FBB3ED79FA917A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 088B31C6D887A83CD431B91B /* SwiftUI.framework */; };
+		F35F38DD896E008514488F9C /* chime_bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = C21C4DEB34C1616A75D383A6 /* chime_bell.wav */; };
 		FDC30C46D30C6A473DE80E14 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3834598E34EC3FDA6C329B7C /* WidgetKit.framework */; };
+		FDDF5D53ECE9E21269BD7A65 /* chime_drop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7EB62B4E48C565A5877D0CC7 /* chime_drop.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +72,7 @@
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		1AFE691388B6273520361A89 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		241BDBA5AF276765A666BF75 /* chime_soft.wav */ = {isa = PBXFileReference; includeInIndex = 1; path = chime_soft.wav; sourceTree = "<group>"; };
 		2BE2811A104C88511FA6089A /* WeekwheelWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeekwheelWidget.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -80,6 +84,7 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		7EB62B4E48C565A5877D0CC7 /* chime_drop.wav */ = {isa = PBXFileReference; includeInIndex = 1; path = chime_drop.wav; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -88,6 +93,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9BE9EF489ADBA4E4F3155935 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		C21C4DEB34C1616A75D383A6 /* chime_bell.wav */ = {isa = PBXFileReference; includeInIndex = 1; path = chime_bell.wav; sourceTree = "<group>"; };
 		DCDD765CECE989AFDF0FA35C /* WeekwheelWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WeekwheelWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE84F14D0C9FA546941F872D /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -128,6 +134,17 @@
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 			);
 			path = RunnerTests;
+			sourceTree = "<group>";
+		};
+		80A46DC0BA9DE63C76644787 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				C21C4DEB34C1616A75D383A6 /* chime_bell.wav */,
+				7EB62B4E48C565A5877D0CC7 /* chime_drop.wav */,
+				241BDBA5AF276765A666BF75 /* chime_soft.wav */,
+			);
+			name = Sounds;
+			path = Sounds;
 			sourceTree = "<group>";
 		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
@@ -177,6 +194,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				EE84F14D0C9FA546941F872D /* Runner.entitlements */,
+				80A46DC0BA9DE63C76644787 /* Sounds */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -330,6 +348,9 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				F35F38DD896E008514488F9C /* chime_bell.wav in Resources */,
+				FDDF5D53ECE9E21269BD7A65 /* chime_drop.wav in Resources */,
+				2B17A5E2C98638D9699C60A3 /* chime_soft.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

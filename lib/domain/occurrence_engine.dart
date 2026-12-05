@@ -45,7 +45,10 @@ List<Occurrence> occurrencesInRange(Chore c, DateTime from, int days) {
   }
   out.sort((a, b) => a.date.compareTo(b.date));
   final seen = <String>{};
-  return [for (final o in out) if (seen.add(dateKey(o.date))) o];
+  return [
+    for (final o in out)
+      if (seen.add(dateKey(o.date))) o,
+  ];
 }
 
 /// Next [count] occurrence dates on or after [from] (searches up to ~6 years ahead).

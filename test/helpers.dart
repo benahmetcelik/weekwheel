@@ -13,12 +13,14 @@ import 'package:weekwheel/services/reminder_scheduler.dart';
 class FakeNotifier implements ReminderNotifier {
   List<PendingReminder> pending = [];
   int replaceCalls = 0;
+  String sound = '';
   bool grant = true;
   @override
   Future<bool> requestPermission() async => grant;
   @override
-  Future<void> replaceAll(List<PendingReminder> list) async {
+  Future<void> replaceAll(List<PendingReminder> list, {String sound = 'chime_soft'}) async {
     pending = list;
+    this.sound = sound;
     replaceCalls++;
   }
 }
@@ -28,9 +30,8 @@ Future<Storage> testStorage([Map<String, Object> init = const {}]) async {
   return Storage.open();
 }
 
-List<TemplatePack> loadPacksSync() => parsePacks({
-      for (final c in kPackCodes) c: File('assets/templates/$c.json').readAsStringSync(),
-    });
+List<TemplatePack> loadPacksSync() =>
+    parsePacks({for (final c in kPackCodes) c: File('assets/templates/$c.json').readAsStringSync()});
 
 Future<(AppState, FakeNotifier)> makeState({DateTime? now, Map<String, Object> init = const {}, Storage? storage}) async {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -54,7 +54,8 @@ void main() {
     await t.pumpWidget(WeekwheelApp(state: s));
     await t.pump();
     final homeScaffold = t.widget<Scaffold>(
-        find.ancestor(of: find.byKey(const Key('fab_add')), matching: find.byType(Scaffold)).first);
+      find.ancestor(of: find.byKey(const Key('fab_add')), matching: find.byType(Scaffold)).first,
+    );
     expect(homeScaffold.bottomNavigationBar, isA<CoreBanner>());
     final banner = t.getRect(find.byType(CoreBanner));
     final fab = t.getRect(find.byKey(const Key('fab_add')));
@@ -65,11 +66,7 @@ void main() {
 
   testWidgets('Settings shows store prices for Pro, Remove ads and the tip, and the widget help', (t) async {
     final (s, _) = await makeState();
-    s.core.iap.products = {
-      kPro: _p(kPro, '€4,99'),
-      kRemoveAds: _p(kRemoveAds, '€2,99'),
-      kTip: _p(kTip, '€0,99'),
-    };
+    s.core.iap.products = {kPro: _p(kPro, '€4,99'), kRemoveAds: _p(kRemoveAds, '€2,99'), kTip: _p(kTip, '€0,99')};
     await t.binding.setSurfaceSize(const Size(420, 1600));
     await t.pumpWidget(WeekwheelApp(state: s));
     await t.pump();

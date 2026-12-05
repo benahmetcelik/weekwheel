@@ -6,7 +6,9 @@ import 'data/template_repo.dart';
 import 'domain/backup.dart';
 import 'domain/chore.dart';
 import 'domain/occurrence_engine.dart';
+import 'features/display.dart';
 import 'services/reminder_scheduler.dart';
+import 'services/sfx.dart';
 import 'services/widget_sync.dart';
 
 const kRemoveAds = 'weekwheel_remove_ads';
@@ -16,13 +18,20 @@ const kBundle = 'com.benahmetcelik.weekwheel';
 const kMaxBonusSlots = 3;
 
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState(this.core, this.repo, this.packs, this.scheduler, {DateTime Function()? now, WidgetSink? widgets})
-      : _now = now ?? DateTime.now,
-        widgets = widgets ?? NoopWidgetSink() {
+  AppState(this.core, this.repo, this.packs, this.scheduler, {DateTime Function()? now, WidgetSink? widgets, Sfx? sfx})
+    : _now = now ?? DateTime.now,
+      widgets = widgets ?? NoopWidgetSink(),
+      sfx = sfx ?? NoopSfx() {
     bonusSlots = core.storage.getInt('ww.slots');
     notifAsked = core.storage.getBool('ww.notif_asked', false);
     notifGranted = core.storage.getBool('ww.notif_granted', false);
     remindMinutes = core.storage.getInt('ww.remind_min', 18 * 60);
+    themeIndex = core.storage.getInt('ww.theme').clamp(0, kThemes.length - 1);
+    trialTheme = core.storage.getInt('ww.trial_theme', -1);
+    trialUntilMs = core.storage.getInt('ww.trial_until');
+    use24h = core.storage.getBool('ww.h24', true);
+    sundayFirst = core.storage.getBool('ww.sun_first', false);
+    chime = core.storage.getInt('ww.chime').clamp(0, kChimes.length - 1);
     WidgetsBinding.instance.addObserver(this);
     core.iap.addListener(() {
       notifyListeners();
@@ -36,10 +45,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   final List<TemplatePack> packs;
   final ReminderScheduler scheduler;
   final WidgetSink widgets;
+  final Sfx sfx;
   final DateTime Function() _now;
   late int bonusSlots;
   late bool notifAsked, notifGranted;
   late int remindMinutes;
+  late int themeIndex, trialTheme, trialUntilMs, chime;
+  late bool use24h, sundayFirst;
   bool foreground = true;
   int _ids = 0;
 
@@ -63,16 +75,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> rebuildReminders() async {
     String body(String name, DateTime d) => tr('notif_body', {'name': name, 'date': formatDate(d)});
-    await scheduler.rebuild(chores, body, tr('notif_title'));
+    await scheduler.rebuild(chores, body, tr('notif_title'), sound: kChimes[chime]);
     await syncWidgets();
   }
 
   /// Pushes the next chores to the home-screen widgets (free: one small; Pro: more + medium).
-  Future<void> syncWidgets() =>
-      widgets.push(encodePayload(widgetPayload(chores: chores, today: today, pro: isPro, tr: tr)));
+  Future<void> syncWidgets() => widgets.push(encodePayload(widgetPayload(chores: chores, today: today, pro: isPro, tr: tr)));
 
-  String formatDate(DateTime d) =>
-      '${tr('wd_${d.weekday}')} ${d.day}/${d.month}';
+  String formatDate(DateTime d) => '${tr('wd_${d.weekday}')} ${d.day}/${d.month}';
 
   /// "Tomorrow", "Today", "in N days" for [d] relative to today.
   String relative(DateTime d) {
@@ -162,6 +172,55 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return notifGranted;
   }
 
+  // ---- Display settings (GDD §4.5: 24 h, week start, theme; §7 chimes) ----
+
+  bool get trialActive => trialTheme >= 0 && _now().millisecondsSinceEpoch < trialUntilMs;
+  bool themeUnlocked(int i) => kThemes[i].free || isPro || (trialActive && trialTheme == i);
+
+  /// The theme actually shown: a locked choice (trial expired, Pro refunded) falls back to the default.
+  int get activeTheme => themeUnlocked(themeIndex) ? themeIndex : 0;
+  List<int> get weekDays => weekOrder(sundayFirst);
+
+  Future<bool> setTheme(int i) async {
+    if (!themeUnlocked(i)) return false;
+    themeIndex = i;
+    await core.storage.setInt('ww.theme', i);
+    notifyListeners();
+    return true;
+  }
+
+  /// Rewarded: "Unlock a 24 h accent theme" (GDD §6). Only offered for locked themes, never for Pro users.
+  Future<bool> watchForTheme(int i) async {
+    if (themeUnlocked(i)) return setTheme(i);
+    final ok = await core.ads.showRewarded();
+    if (!ok) return false;
+    trialTheme = i;
+    trialUntilMs = _now().add(const Duration(hours: 24)).millisecondsSinceEpoch;
+    await core.storage.setInt('ww.trial_theme', i);
+    await core.storage.setInt('ww.trial_until', trialUntilMs);
+    return setTheme(i);
+  }
+
+  Future<void> setUse24h(bool v) async {
+    use24h = v;
+    await core.storage.setBool('ww.h24', v);
+    notifyListeners();
+  }
+
+  Future<void> setSundayFirst(bool v) async {
+    sundayFirst = v;
+    await core.storage.setBool('ww.sun_first', v);
+    notifyListeners();
+  }
+
+  Future<void> setChime(int i) async {
+    chime = i.clamp(0, kChimes.length - 1);
+    await core.storage.setInt('ww.chime', chime);
+    await rebuildReminders(); // pending reminders move to the new sound's channel
+    notifyListeners();
+    await sfx.play(kChimes[chime]);
+  }
+
   Future<bool> watchForSlot() async {
     if (!canAddRewardedSlot) return false;
     final ok = await core.ads.showRewarded();
@@ -174,8 +233,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Interstitial at a natural break only (after save / after templates). Never otherwise.
-  Future<bool> naturalBreak(String placement) =>
-      core.ads.naturalBreak(placement, adsRemoved: adsRemoved, foreground: foreground);
+  Future<bool> naturalBreak(String placement) => core.ads.naturalBreak(placement, adsRemoved: adsRemoved, foreground: foreground);
 
   @override
   void dispose() {
@@ -186,15 +244,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
 /// Template -> chore. The "other" week of an alternating pair anchors one week later.
 Chore chorefromTemplate(TemplateChore t, String id, DateTime today, String name, int remindMinutes) => Chore(
-      id: id,
-      name: name,
-      icon: t.icon,
-      color: t.color,
-      everyNWeeks: t.nth != null ? 1 : t.every,
-      weekdays: [t.weekday],
-      monthlyNth: t.nth,
-      anchorDate: dateOnly(today).add(Duration(days: t.altWeek ? 7 : 0)),
-      remindMinutes: remindMinutes,
-    );
+  id: id,
+  name: name,
+  icon: t.icon,
+  color: t.color,
+  everyNWeeks: t.nth != null ? 1 : t.every,
+  weekdays: [t.weekday],
+  monthlyNth: t.nth,
+  anchorDate: dateOnly(today).add(Duration(days: t.altWeek ? 7 : 0)),
+  remindMinutes: remindMinutes,
+);
 
 String t(AppState s, String k, [Map<String, String> a = const {}]) => s.tr(k, a);

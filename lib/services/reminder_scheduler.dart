@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
+import 'sfx.dart' show kChimes;
 
 const kMaxPending = 40; // iOS keeps 64 pending; stay well below.
 
@@ -20,14 +21,16 @@ class PendingReminder {
 
 abstract class ReminderNotifier {
   Future<bool> requestPermission();
-  Future<void> replaceAll(List<PendingReminder> list);
+
+  /// [sound] is one of `kChimes` (Android raw resource / iOS bundle file name without extension).
+  Future<void> replaceAll(List<PendingReminder> list, {String sound = 'chime_soft'});
 }
 
 class NoopReminderNotifier implements ReminderNotifier {
   @override
   Future<bool> requestPermission() async => false;
   @override
-  Future<void> replaceAll(List<PendingReminder> list) async {}
+  Future<void> replaceAll(List<PendingReminder> list, {String sound = 'chime_soft'}) async {}
 }
 
 /// Rolling window: the next [kMaxPending] reminders across all chores, rebuilt after every edit,
@@ -53,13 +56,18 @@ class ReminderScheduler {
     var id = 1;
     return [
       for (final e in items.take(kMaxPending))
-        PendingReminder(id++, e.key, '$title: ${e.value.chore.name}', bodyFor(e.value.chore.name, e.value.date))
+        PendingReminder(id++, e.key, '$title: ${e.value.chore.name}', bodyFor(e.value.chore.name, e.value.date)),
     ];
   }
 
-  Future<void> rebuild(Iterable<Chore> chores, String Function(String, DateTime) bodyFor, String title) async {
+  Future<void> rebuild(
+    Iterable<Chore> chores,
+    String Function(String, DateTime) bodyFor,
+    String title, {
+    String sound = 'chime_soft',
+  }) async {
     last = plan(chores, bodyFor, title);
-    await notifier.replaceAll(last);
+    await notifier.replaceAll(last, sound: sound);
   }
 }
 
@@ -75,11 +83,16 @@ class LocalReminderNotifier implements ReminderNotifier {
       final name = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(name));
     } catch (_) {}
-    await _plugin.initialize(const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(
-          requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
-    ));
+    await _plugin.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+    );
     _init = true;
   }
 
@@ -94,21 +107,47 @@ class LocalReminderNotifier implements ReminderNotifier {
                 ?.requestNotificationsPermission() ??
             false;
       }
-      return await _plugin
-              .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-              ?.requestPermissions(alert: true, sound: true) ??
+      return await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
+            alert: true,
+            sound: true,
+          ) ??
           false;
     } catch (_) {
       return false;
     }
   }
 
+  /// Android channel sounds are fixed once a channel exists, so each chime has its own "Reminders"
+  /// channel and the unused ones are deleted (the user only ever sees one).
+  static String channelFor(String sound) => 'weekwheel_reminders_$sound';
+
   @override
-  Future<void> replaceAll(List<PendingReminder> list) async {
+  Future<void> replaceAll(List<PendingReminder> list, {String sound = 'chime_soft'}) async {
     if (!_mobile) return;
     try {
       await _ensure();
       await _plugin.cancelAll();
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null) {
+        for (final old in [
+          'weekwheel_reminders',
+          for (final c in kChimes)
+            if (c != sound) channelFor(c),
+        ]) {
+          await android.deleteNotificationChannel(old);
+        }
+      }
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelFor(sound),
+          'Reminders',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound(sound),
+        ),
+        iOS: DarwinNotificationDetails(presentSound: true, sound: '$sound.wav'),
+      );
       for (final r in list) {
         // Stored as local wall-clock; rebuilt at launch so a time-zone/DST change is picked up.
         await _plugin.zonedSchedule(
@@ -116,11 +155,7 @@ class LocalReminderNotifier implements ReminderNotifier {
           r.title,
           r.body,
           tz.TZDateTime(tz.local, r.at.year, r.at.month, r.at.day, r.at.hour, r.at.minute),
-          const NotificationDetails(
-            android: AndroidNotificationDetails('weekwheel_reminders', 'Reminders',
-                importance: Importance.high, priority: Priority.high),
-            iOS: DarwinNotificationDetails(presentSound: true),
-          ),
+          details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }

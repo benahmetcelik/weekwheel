@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
+import 'display.dart';
 import 'visuals.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -22,17 +23,34 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final what = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(key: const Key('act_skip'), leading: const Icon(Icons.skip_next), title: Text(s.tr('skip_once')), onTap: () => Navigator.pop(ctx, 'skip')),
-          ListTile(key: const Key('act_move'), leading: const Icon(Icons.east), title: Text(s.tr('moved_to')), onTap: () => Navigator.pop(ctx, 'move')),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('act_skip'),
+              leading: const Icon(Icons.skip_next),
+              title: Text(s.tr('skip_once')),
+              onTap: () => Navigator.pop(ctx, 'skip'),
+            ),
+            ListTile(
+              key: const Key('act_move'),
+              leading: const Icon(Icons.east),
+              title: Text(s.tr('moved_to')),
+              onTap: () => Navigator.pop(ctx, 'move'),
+            ),
+          ],
+        ),
       ),
     );
     if (what == 'skip') {
       await s.skip(o.chore, o.date);
     } else if (what == 'move' && mounted) {
       final d = await showDatePicker(
-          context: context, initialDate: o.date.add(const Duration(days: 1)), firstDate: s.today, lastDate: s.today.add(const Duration(days: 730)));
+        context: context,
+        initialDate: o.date.add(const Duration(days: 1)),
+        firstDate: s.today,
+        lastDate: s.today.add(const Duration(days: 730)),
+      );
       if (d != null) await s.move(o.chore, o.date, dateOnly(d));
     }
   }
@@ -43,7 +61,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       animation: s,
       builder: (context, _) {
         final first = month;
-        final lead = first.weekday - 1;
+        final lead = leadCells(first.weekday, s.sundayFirst);
         final dim = daysInMonth(month.year, month.month);
         final all = agenda(s.chores, first, dim);
         final byDay = <String, List<Occurrence>>{};
@@ -53,49 +71,71 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final dayList = byDay[dateKey(selected)] ?? const <Occurrence>[];
         return Scaffold(
           appBar: AppBar(title: Text(s.tr('calendar_title'))),
-          body: Column(children: [
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              IconButton(
-                  key: const Key('cal_prev'),
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () => setState(() => month = DateTime.utc(month.year, month.month - 1))),
-              Text('${month.year}-${month.month.toString().padLeft(2, '0')}', style: Theme.of(context).textTheme.titleMedium),
-              IconButton(
-                  key: const Key('cal_next'),
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () => setState(() => month = DateTime.utc(month.year, month.month + 1))),
-            ]),
-            Row(children: [
-              for (var d = 1; d <= 7; d++) Expanded(child: Center(child: Text(s.tr('wd_$d'), style: Theme.of(context).textTheme.labelSmall))),
-            ]),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 7,
-              childAspectRatio: 1.15,
-              children: [
-                for (var i = 0; i < lead; i++) const SizedBox(),
-                for (var day = 1; day <= dim; day++) _cell(context, DateTime.utc(month.year, month.month, day), byDay),
-              ],
-            ),
-            const Divider(),
-            Expanded(
-              child: dayList.isEmpty
-                  ? Center(child: Text(s.tr('nothing_this_day')))
-                  : ListView(children: [
-                      for (final o in dayList)
-                        ListTile(
-                          key: Key('cal_item_${o.chore.id}'),
-                          leading: ChoreChip(chore: o.chore, size: 36),
-                          title: Text(o.chore.name),
-                          subtitle: Text(patternSummary(o.chore, s.tr)),
-                          onLongPress: () => _actions(o),
-                          trailing: IconButton(icon: const Icon(Icons.more_vert), tooltip: s.tr('skip_once'), onPressed: () => _actions(o)),
-                        ),
-                    ]),
-            ),
-            CoreBanner(adsRemoved: s.adsRemoved),
-          ]),
+          body: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    key: const Key('cal_prev'),
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: () => setState(() => month = DateTime.utc(month.year, month.month - 1)),
+                  ),
+                  Text(
+                    MaterialLocalizations.of(context).formatMonthYear(month),
+                    key: const Key('cal_month'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  IconButton(
+                    key: const Key('cal_next'),
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => setState(() => month = DateTime.utc(month.year, month.month + 1)),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  for (final d in s.weekDays)
+                    Expanded(
+                      child: Center(child: Text(s.tr('wd_$d'), style: Theme.of(context).textTheme.labelSmall)),
+                    ),
+                ],
+              ),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 7,
+                childAspectRatio: 1.15,
+                children: [
+                  for (var i = 0; i < lead; i++) const SizedBox(),
+                  for (var day = 1; day <= dim; day++) _cell(context, DateTime.utc(month.year, month.month, day), byDay),
+                ],
+              ),
+              const Divider(),
+              Expanded(
+                child: dayList.isEmpty
+                    ? Center(child: Text(s.tr('nothing_this_day')))
+                    : ListView(
+                        children: [
+                          for (final o in dayList)
+                            ListTile(
+                              key: Key('cal_item_${o.chore.id}'),
+                              leading: ChoreChip(chore: o.chore, size: 36),
+                              title: Text(o.chore.name),
+                              subtitle: Text(patternSummary(o.chore, s.tr)),
+                              onLongPress: () => _actions(o),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.more_vert),
+                                tooltip: s.tr('skip_once'),
+                                onPressed: () => _actions(o),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+              CoreBanner(adsRemoved: s.adsRemoved),
+            ],
+          ),
         );
       },
     );
@@ -115,14 +155,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
           border: d == s.today ? Border.all(color: cs.primary) : null,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('${d.day}'),
-          const SizedBox(height: 2),
-          Wrap(spacing: 2, children: [
-            for (final o in items.take(4))
-              Icon(iconFor(o.chore.icon), size: 9, color: kPalette[o.chore.color % kPalette.length]),
-          ]),
-        ]),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('${d.day}'),
+            const SizedBox(height: 2),
+            Wrap(
+              spacing: 2,
+              children: [
+                for (final o in items.take(4))
+                  Icon(iconFor(o.chore.icon), size: 9, color: kPalette[o.chore.color % kPalette.length]),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -18,11 +18,12 @@ Weekwheel'e ev işlerinin ne zaman tekrarladığını bir kez söyle, seni bir a
 • Sıradaki kartında "Çıkardım" işareti
 • Sıradaki iş ve kalan gün sayısını gösteren ana ekran widget'ı (3 işli widget Pro ile)
 • Bir akşam önce, o sabah ya da seçtiğin saatte hatırlatma
+• Sana göre: 4 renk teması, 12 ya da 24 saat biçimi, haftayı pazartesi ya da pazar başlatma, 3 yumuşak hatırlatma sesi
 • Tamamen çevrimdışı: hesap, adres, konum, üyelik yok
 • Düz JSON olarak yedekle ve geri yükle
 • Türkçe ve İngilizce
 
 Ücretsiz: 5 iş, şablonlar, takvim, hatırlatmalar.
-Weekwheel Pro (tek seferlik satın alma): sınırsız iş, tüm widget boyutları, yedek dışa aktarma ve reklamsız.
+Weekwheel Pro (tek seferlik satın alma): sınırsız iş, tüm widget boyutları, tüm temalar, yedek dışa aktarma ve reklamsız.
 
 İsteğe bağlı uygulama içi satın alma ve reklamlar. Reklamlar kişiselleştirilmemiştir ve hiçbir hatırlatmayı kesmez.

@@ -69,7 +69,9 @@ void main() {
       expect(again.all.map((c) => c.id), ['b']);
     });
     test('corrupt stored entries are dropped, not fatal', () async {
-      final st = await testStorage({'ww.chores': ['{bad', jsonEncode(thursday('ok').toJson())]});
+      final st = await testStorage({
+        'ww.chores': ['{bad', jsonEncode(thursday('ok').toJson())],
+      });
       expect(ChoreRepo(st).all.length, 1);
     });
     test('5 free chores, 6th blocked, rewarded slot adds one (max 3), pro is unlimited', () async {

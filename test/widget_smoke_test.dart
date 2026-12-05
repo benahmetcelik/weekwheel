@@ -41,7 +41,12 @@ void main() {
   testWidgets('editor: anchor toggle changes the next date by one week', (t) async {
     final (s, _) = await makeState(now: DateTime(2026, 12, 7, 12)); // Monday
     await t.binding.setSurfaceSize(const Size(420, 1200));
-    await t.pumpWidget(MaterialApp(theme: buildTheme(Brightness.light), home: EditorScreen(state: s)));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: EditorScreen(state: s),
+      ),
+    );
     await t.tap(find.byKey(const Key('every_2')));
     await t.pump();
     String next() => (t.widget<ListTile>(find.byKey(const Key('next_date'))).title! as Text).data!;
@@ -60,15 +65,19 @@ void main() {
     final (s, n) = await makeState();
     await t.binding.setSurfaceSize(const Size(420, 1200));
     String? result;
-    await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.light),
-      home: Builder(
-        builder: (c) => TextButton(
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Builder(
+          builder: (c) => TextButton(
             key: const Key('open'),
-            onPressed: () async => result = await Navigator.push<String>(c, MaterialPageRoute(builder: (_) => EditorScreen(state: s))),
-            child: const Text('open')),
+            onPressed: () async =>
+                result = await Navigator.push<String>(c, MaterialPageRoute(builder: (_) => EditorScreen(state: s))),
+            child: const Text('open'),
+          ),
+        ),
       ),
-    ));
+    );
     await t.tap(find.byKey(const Key('open')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('field_name')), 'Recycling');
@@ -109,7 +118,12 @@ void main() {
       await s.save(thursday('c$i', name: 'C$i'));
     }
     await t.binding.setSurfaceSize(const Size(420, 1200));
-    await t.pumpWidget(MaterialApp(theme: buildTheme(Brightness.light), home: EditorScreen(state: s)));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: EditorScreen(state: s),
+      ),
+    );
     await t.enterText(find.byKey(const Key('field_name')), 'Sixth');
     await t.pump();
     await t.tap(find.byKey(const Key('btn_save')));

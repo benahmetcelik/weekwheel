@@ -51,10 +51,10 @@ class Chore {
     this.remindMinutes = 18 * 60,
     List<DateOverride>? overrides,
     List<String>? done,
-  })  : weekdays = weekdays ?? [DateTime.thursday],
-        anchorDate = dateOnly(anchorDate ?? DateTime.now()),
-        overrides = overrides ?? [],
-        done = done ?? [];
+  }) : weekdays = weekdays ?? [DateTime.thursday],
+       anchorDate = dateOnly(anchorDate ?? DateTime.now()),
+       overrides = overrides ?? [],
+       done = done ?? [];
 
   final String id;
   String name;
@@ -72,20 +72,20 @@ class Chore {
   Chore copy() => Chore.fromJson(toJson())!;
 
   Map<String, dynamic> toJson() => {
-        'v': kBackupVersion,
-        'id': id,
-        'name': name,
-        'icon': icon,
-        'color': color,
-        'everyNWeeks': everyNWeeks,
-        'weekdays': weekdays,
-        'anchorDate': dateKey(anchorDate),
-        if (monthlyNth != null) 'monthlyNth': monthlyNth,
-        'remindDaysBefore': remindDaysBefore,
-        'remindMinutes': remindMinutes,
-        'overrides': [for (final o in overrides) o.toJson()],
-        'done': done,
-      };
+    'v': kBackupVersion,
+    'id': id,
+    'name': name,
+    'icon': icon,
+    'color': color,
+    'everyNWeeks': everyNWeeks,
+    'weekdays': weekdays,
+    'anchorDate': dateKey(anchorDate),
+    if (monthlyNth != null) 'monthlyNth': monthlyNth,
+    'remindDaysBefore': remindDaysBefore,
+    'remindMinutes': remindMinutes,
+    'overrides': [for (final o in overrides) o.toJson()],
+    'done': done,
+  };
 
   /// Validating parser: returns null for anything malformed (used by backup import and storage).
   static Chore? fromJson(Object? j) {

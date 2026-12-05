@@ -9,10 +9,7 @@ const kFreeChores = 5;
 /// Local JSON storage for chores (shared_preferences via app-core Storage).
 class ChoreRepo {
   ChoreRepo(this._st) {
-    _chores = [
-      for (final s in _st.getList(_k))
-        ?Chore.fromJson(_decode(s))
-    ];
+    _chores = [for (final s in _st.getList(_k)) ?Chore.fromJson(_decode(s))];
   }
   static const _k = 'ww.chores';
   final Storage _st;

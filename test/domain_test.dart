@@ -7,18 +7,21 @@ import 'package:weekwheel/domain/chore.dart';
 import 'package:weekwheel/domain/occurrence_engine.dart';
 
 Chore fromFixture(Map<String, dynamic> f) => Chore(
-      id: f['id'] as String,
-      name: f['id'] as String,
-      everyNWeeks: f['every'] as int,
-      weekdays: (f['weekdays'] as List).cast<int>(),
-      anchorDate: parseDateKey(f['anchor'] as String),
-      monthlyNth: f['nth'] as int?,
-      overrides: [
-        for (final o in (f['overrides'] as List? ?? const []))
-          DateOverride(parseDateKey(o['date'] as String)!, o['action'] == 'skip' ? OverrideAction.skip : OverrideAction.move,
-              o['to'] == null ? null : parseDateKey(o['to'] as String))
-      ],
-    );
+  id: f['id'] as String,
+  name: f['id'] as String,
+  everyNWeeks: f['every'] as int,
+  weekdays: (f['weekdays'] as List).cast<int>(),
+  anchorDate: parseDateKey(f['anchor'] as String),
+  monthlyNth: f['nth'] as int?,
+  overrides: [
+    for (final o in (f['overrides'] as List? ?? const []))
+      DateOverride(
+        parseDateKey(o['date'] as String)!,
+        o['action'] == 'skip' ? OverrideAction.skip : OverrideAction.move,
+        o['to'] == null ? null : parseDateKey(o['to'] as String),
+      ),
+  ],
+);
 
 void main() {
   final fixtures = (jsonDecode(File('test/fixtures/schedules.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
@@ -45,7 +48,8 @@ void main() {
   });
 
   test('never two occurrences on one date', () {
-    final c = thursdayChore()..overrides.add(DateOverride(DateTime.utc(2026, 12, 3), OverrideAction.move, DateTime.utc(2026, 12, 10)));
+    final c = thursdayChore()
+      ..overrides.add(DateOverride(DateTime.utc(2026, 12, 3), OverrideAction.move, DateTime.utc(2026, 12, 10)));
     final d = occurrencesInRange(c, DateTime.utc(2026, 12, 1), 20).map((o) => dateKey(o.date)).toList();
     expect(d.toSet().length, d.length);
   });
@@ -69,10 +73,30 @@ void main() {
       expect(importBackup('{"app":"other","v":1,"chores":[]}'), isNull);
       expect(importBackup('{"app":"weekwheel","v":2,"chores":[]}'), isNull);
       expect(importBackup('x' * (401 * 1024)), isNull);
-      expect(importBackup('{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"","everyNWeeks":1,"weekdays":[1],"anchorDate":"2026-12-01"}]}'), isNull);
-      expect(importBackup('{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"x","everyNWeeks":5,"weekdays":[1],"anchorDate":"2026-12-01"}]}'), isNull);
-      expect(importBackup('{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"x","everyNWeeks":1,"weekdays":[9],"anchorDate":"2026-12-01"}]}'), isNull);
-      expect(importBackup('{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"x","everyNWeeks":1,"weekdays":[1],"anchorDate":"2026-02-31"}]}'), isNull);
+      expect(
+        importBackup(
+          '{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"","everyNWeeks":1,"weekdays":[1],"anchorDate":"2026-12-01"}]}',
+        ),
+        isNull,
+      );
+      expect(
+        importBackup(
+          '{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"x","everyNWeeks":5,"weekdays":[1],"anchorDate":"2026-12-01"}]}',
+        ),
+        isNull,
+      );
+      expect(
+        importBackup(
+          '{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"x","everyNWeeks":1,"weekdays":[9],"anchorDate":"2026-12-01"}]}',
+        ),
+        isNull,
+      );
+      expect(
+        importBackup(
+          '{"app":"weekwheel","v":1,"chores":[{"id":"a","name":"x","everyNWeeks":1,"weekdays":[1],"anchorDate":"2026-02-31"}]}',
+        ),
+        isNull,
+      );
       final many = [for (var i = 0; i < 61; i++) thursdayChore(id: 'c$i').toJson()];
       expect(importBackup(jsonEncode({'app': 'weekwheel', 'v': 1, 'chores': many})), isNull);
       final dup = [thursdayChore().toJson(), thursdayChore().toJson()];
