@@ -1,0 +1,47 @@
+[
+ {
+  "key": "garbage",
+  "icon": "delete",
+  "color": 0,
+  "every": 2,
+  "weekday": 1
+ },
+ {
+  "key": "recycling",
+  "icon": "recycling",
+  "color": 1,
+  "every": 2,
+  "weekday": 1,
+  "altWeek": true
+ },
+ {
+  "key": "organics",
+  "icon": "compost",
+  "color": 3,
+  "every": 1,
+  "weekday": 1
+ },
+ {
+  "key": "yard",
+  "icon": "yard",
+  "color": 3,
+  "every": 4,
+  "weekday": 1
+ },
+ {
+  "key": "furnace",
+  "icon": "air",
+  "color": 5,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ },
+ {
+  "key": "smoke",
+  "icon": "notifications_active",
+  "color": 6,
+  "every": 1,
+  "weekday": 7,
+  "nth": 1
+ }
+]

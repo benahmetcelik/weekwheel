@@ -1,0 +1,48 @@
+[
+ {
+  "key": "trash",
+  "icon": "delete",
+  "color": 0,
+  "every": 1,
+  "weekday": 2
+ },
+ {
+  "key": "recycling",
+  "icon": "recycling",
+  "color": 1,
+  "every": 2,
+  "weekday": 2
+ },
+ {
+  "key": "yard",
+  "icon": "yard",
+  "color": 3,
+  "every": 2,
+  "weekday": 2,
+  "altWeek": true
+ },
+ {
+  "key": "street",
+  "icon": "cleaning_services",
+  "color": 4,
+  "every": 1,
+  "weekday": 3,
+  "nth": 2
+ },
+ {
+  "key": "hvac",
+  "icon": "air",
+  "color": 5,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ },
+ {
+  "key": "smoke",
+  "icon": "notifications_active",
+  "color": 6,
+  "every": 1,
+  "weekday": 7,
+  "nth": 1
+ }
+]

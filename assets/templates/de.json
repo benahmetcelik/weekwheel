@@ -1,0 +1,55 @@
+[
+ {
+  "key": "rest",
+  "icon": "delete",
+  "color": 0,
+  "every": 2,
+  "weekday": 2
+ },
+ {
+  "key": "bio",
+  "icon": "compost",
+  "color": 3,
+  "every": 1,
+  "weekday": 2
+ },
+ {
+  "key": "paper",
+  "icon": "newspaper",
+  "color": 2,
+  "every": 4,
+  "weekday": 2
+ },
+ {
+  "key": "yellow",
+  "icon": "recycling",
+  "color": 1,
+  "every": 2,
+  "weekday": 2,
+  "altWeek": true
+ },
+ {
+  "key": "glass",
+  "icon": "wine_bar",
+  "color": 4,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ },
+ {
+  "key": "boiler",
+  "icon": "local_fire_department",
+  "color": 5,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ },
+ {
+  "key": "smoke",
+  "icon": "notifications_active",
+  "color": 6,
+  "every": 1,
+  "weekday": 7,
+  "nth": 1
+ }
+]

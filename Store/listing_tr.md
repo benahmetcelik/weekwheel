@@ -1,0 +1,27 @@
+# Store listing (TR)
+
+**Başlık (≤30):** Weekwheel: Çöp Günü & İşler  (29 karakter)
+
+**Alt başlık (iOS, ≤30):** Çöp günü ve ev işi takvimi  (27 karakter)
+
+**Kısa açıklama (≤80):** Çöp günü ve ev işlerini bir çarka çiz. Hatırlatma bir akşam önceden gelir.  (77 karakter)
+
+**Tam açıklama:**
+
+Weekwheel'e ev işlerinin ne zaman tekrarladığını bir kez söyle, seni bir akşam önceden uyarsın.
+
+• Çark: her iş, hafta çarkında bir halkadır. "Geri dönüşüm iki haftada bir perşembe" düzenini haftalara ve günlere dokunarak çiz, kural formu yok
+• Dönüşümlü haftalar: işin bu hafta mı gelecek hafta mı başladığını seç, hep doğru kalır
+• 1, 2, 3, 4, 6 veya 8 haftada bir; ya da ayın ilk, ikinci, üçüncü, dördüncü veya son günü
+• Birleşik Krallık, ABD, Kanada, Avustralya ve Almanya için şablonlar: belediye verisi değil, senin ayarlayacağın genel başlangıç düzenleri
+• Renkli simgelerle takvim; bir toplamayı atla ya da tatil kaydırınca bir gün ileri taşı
+• Sıradaki kartında "Çıkardım" işareti
+• Bir akşam önce, o sabah ya da seçtiğin saatte hatırlatma
+• Tamamen çevrimdışı: hesap, adres, konum, üyelik yok
+• Düz JSON olarak yedekle ve geri yükle
+• Türkçe ve İngilizce
+
+Ücretsiz: 5 iş, şablonlar, takvim, hatırlatmalar.
+Weekwheel Pro (tek seferlik satın alma): sınırsız iş, yedek dışa aktarma ve reklamsız.
+
+İsteğe bağlı uygulama içi satın alma ve reklamlar. Reklamlar kişiselleştirilmemiştir ve hiçbir hatırlatmayı kesmez.

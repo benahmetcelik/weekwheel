@@ -1,0 +1,64 @@
+[
+ {
+  "key": "general",
+  "icon": "delete",
+  "color": 0,
+  "every": 1,
+  "weekday": 4
+ },
+ {
+  "key": "recycling",
+  "icon": "recycling",
+  "color": 1,
+  "every": 2,
+  "weekday": 4
+ },
+ {
+  "key": "garden",
+  "icon": "yard",
+  "color": 3,
+  "every": 2,
+  "weekday": 4,
+  "altWeek": true
+ },
+ {
+  "key": "street",
+  "icon": "cleaning_services",
+  "color": 4,
+  "every": 1,
+  "weekday": 3,
+  "nth": 2
+ },
+ {
+  "key": "filter",
+  "icon": "air",
+  "color": 5,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ },
+ {
+  "key": "gutter",
+  "icon": "water_drop",
+  "color": 2,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ },
+ {
+  "key": "smoke",
+  "icon": "notifications_active",
+  "color": 6,
+  "every": 1,
+  "weekday": 7,
+  "nth": 1
+ },
+ {
+  "key": "boiler",
+  "icon": "local_fire_department",
+  "color": 7,
+  "every": 1,
+  "weekday": 6,
+  "nth": 1
+ }
+]
