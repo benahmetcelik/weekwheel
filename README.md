@@ -5,4 +5,4 @@ alternating-week schedules, per-country starter templates and local reminders. S
 
 - Test: `flutter test` (39 schedule fixtures in `test/fixtures/schedules.json`, expected dates produced by an independent Python implementation)
 - Release: `tools/build_release.sh [android] [ios]` (upload key from keys/upload.env, outputs in `Builds/`)
-- Widgets (Pro) are not in 1.0.0; planned follow-up (settings tile says so).
+- Home-screen widgets: Android `NextChoreWidget` (small, free: first instance) + `NextThreeWidget` (medium, Pro) in `android/app/src/main/kotlin`; iOS WidgetKit extension `ios/WeekwheelWidget` (small free, medium Pro; iOS 17+), app group `group.com.benahmetcelik.weekwheel`. Data pushed by `lib/services/widget_sync.dart` after every change. `tools/add_ios_widget.rb` added the Xcode target (one-off, xcodeproj gem in /Volumes/MacSSD/Developer/gems).

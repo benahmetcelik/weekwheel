@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
-import 'settings_screen.dart' show buyPro;
+import 'settings_screen.dart' show buyPro, proButtonLabel;
 import 'visuals.dart';
 
 class EditorScreen extends StatefulWidget {
@@ -302,7 +302,7 @@ class ProSheet extends StatelessWidget {
           Text(s.tr('free_limit_reached', {'n': '${s.limit}'})),
           Text(s.tr('pro_desc')),
           const SizedBox(height: 16),
-          FilledButton(key: const Key('btn_buy_pro'), onPressed: () => buyPro(context, s), child: Text(s.tr('buy_pro'))),
+          FilledButton(key: const Key('btn_buy_pro'), onPressed: () => buyPro(context, s), child: Text(proButtonLabel(s))),
           if (s.canAddRewardedSlot)
             TextButton(
               key: const Key('btn_watch_slot'),

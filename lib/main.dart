@@ -10,6 +10,7 @@ import 'features/home_screen.dart';
 import 'features/settings_screen.dart';
 import 'features/templates_screen.dart';
 import 'services/reminder_scheduler.dart';
+import 'services/widget_sync.dart';
 import 'strings.dart';
 
 const appCoreConfig = AppCoreConfig(
@@ -27,12 +28,17 @@ const appCoreConfig = AppCoreConfig(
   iosRewarded: String.fromEnvironment('ADMOB_IOS_REWARDED'),
 );
 
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final core = await AppCore.boot(appCoreConfig);
   final packs = await loadPacks();
-  final state = AppState(core, ChoreRepo(core.storage), packs, ReminderScheduler(LocalReminderNotifier()));
+  final state = AppState(core, ChoreRepo(core.storage), packs, ReminderScheduler(LocalReminderNotifier()),
+      widgets: HomeWidgetSink());
   state.rebuildReminders();
+  core.iap.onConsumablePurchased = (_) => messengerKey.currentState
+      ?.showSnackBar(SnackBar(content: Text(state.tr('tip_thanks'))));
   runApp(WeekwheelApp(state: state));
 }
 
@@ -53,6 +59,7 @@ class WeekwheelApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Weekwheel',
         debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: messengerKey,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         locale: state.core.l10n.locale,

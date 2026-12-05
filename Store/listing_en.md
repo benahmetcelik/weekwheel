@@ -16,12 +16,13 @@ Tell Weekwheel once when your household chores repeat, and it reminds you the ev
 • Template packs for the UK, US, Canada, Australia and Germany: generic starter patterns you adjust, not council data
 • Calendar with coloured chore icons; skip one collection or move it a day when a holiday shifts it
 • "Put out" tick on the next-up card
+• Home-screen widget with your next chore and the days left (3-chore widget with Pro)
 • Reminders the evening before, the morning of, or at a time you choose
 • Fully offline: no account, no address, no location, no sign-up
 • Back up and restore as plain JSON
 • English and Turkish
 
 Free: 5 chores, templates, calendar, reminders.
-Weekwheel Pro (one-time purchase): unlimited chores, backup export and no ads.
+Weekwheel Pro (one-time purchase): unlimited chores, all widget sizes, backup export and no ads.
 
 Optional in-app purchases and ads. Ads are non-personalized and never interrupt a reminder.

@@ -14,6 +14,20 @@ Future<void> buyPro(BuildContext context, AppState s) async {
   if (await ParentalGate.ask(context, s.core.l10n)) await s.core.iap.buy(kPro);
 }
 
+/// "Get Pro · €4.99" once the store price is loaded, else "Get Pro".
+String proButtonLabel(AppState s) {
+  final p = s.core.iap.priceOf(kPro);
+  return p == null ? s.tr('buy_pro') : s.tr('buy_pro_price', {'price': p});
+}
+
+Future<void> buyTip(BuildContext context, AppState s) async {
+  if (!s.core.iap.available) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.core.l10n.t('core.store_unavailable'))));
+    return;
+  }
+  if (await ParentalGate.ask(context, s.core.l10n)) await s.core.iap.buy(kTip);
+}
+
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key, required this.state});
   final AppState state;
@@ -54,6 +68,7 @@ class AppSettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.workspace_premium_outlined),
             title: Text(s.tr('go_pro')),
             subtitle: Text(s.isPro ? s.tr('pro_active') : s.tr('pro_desc')),
+            trailing: s.isPro ? null : Text(s.core.iap.priceOf(kPro) ?? '…', key: const Key('price_pro')),
             onTap: s.isPro ? null : () => showModalBottomSheet<void>(context: context, builder: (_) => ProSheet(state: s)),
           ),
           ListTile(
@@ -81,7 +96,15 @@ class AppSettingsScreen extends StatelessWidget {
             title: Text(s.tr('backup_import')),
             onTap: () => _import(context),
           ),
-          ListTile(leading: const Icon(Icons.widgets_outlined), title: Text(s.tr('widget_help'))),
+          ListTile(key: const Key('widget_help'), leading: const Icon(Icons.widgets_outlined), title: Text(s.tr('widget_help'))),
+          ListTile(
+            key: const Key('tip_tile'),
+            leading: const Icon(Icons.favorite_outline),
+            title: Text(s.tr('tip_title')),
+            subtitle: Text(s.tr('tip_desc')),
+            trailing: Text(s.core.iap.priceOf(kTip) ?? '…', key: const Key('price_tip')),
+            onTap: () => buyTip(context, s),
+          ),
         ],
       ),
     );

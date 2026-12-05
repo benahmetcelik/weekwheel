@@ -7,6 +7,7 @@ import 'domain/backup.dart';
 import 'domain/chore.dart';
 import 'domain/occurrence_engine.dart';
 import 'services/reminder_scheduler.dart';
+import 'services/widget_sync.dart';
 
 const kRemoveAds = 'weekwheel_remove_ads';
 const kPro = 'weekwheel_pro';
@@ -15,19 +16,26 @@ const kBundle = 'com.benahmetcelik.weekwheel';
 const kMaxBonusSlots = 3;
 
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState(this.core, this.repo, this.packs, this.scheduler, {DateTime Function()? now}) : _now = now ?? DateTime.now {
+  AppState(this.core, this.repo, this.packs, this.scheduler, {DateTime Function()? now, WidgetSink? widgets})
+      : _now = now ?? DateTime.now,
+        widgets = widgets ?? NoopWidgetSink() {
     bonusSlots = core.storage.getInt('ww.slots');
     notifAsked = core.storage.getBool('ww.notif_asked', false);
     notifGranted = core.storage.getBool('ww.notif_granted', false);
     remindMinutes = core.storage.getInt('ww.remind_min', 18 * 60);
     WidgetsBinding.instance.addObserver(this);
-    core.iap.addListener(notifyListeners);
+    core.iap.addListener(() {
+      notifyListeners();
+      syncWidgets();
+    });
+    core.l10n.addListener(syncWidgets);
   }
 
   final AppCore core;
   final ChoreRepo repo;
   final List<TemplatePack> packs;
   final ReminderScheduler scheduler;
+  final WidgetSink widgets;
   final DateTime Function() _now;
   late int bonusSlots;
   late bool notifAsked, notifGranted;
@@ -56,7 +64,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> rebuildReminders() async {
     String body(String name, DateTime d) => tr('notif_body', {'name': name, 'date': formatDate(d)});
     await scheduler.rebuild(chores, body, tr('notif_title'));
+    await syncWidgets();
   }
+
+  /// Pushes the next chores to the home-screen widgets (free: one small; Pro: more + medium).
+  Future<void> syncWidgets() =>
+      widgets.push(encodePayload(widgetPayload(chores: chores, today: today, pro: isPro, tr: tr)));
 
   String formatDate(DateTime d) =>
       '${tr('wd_${d.weekday}')} ${d.day}/${d.month}';

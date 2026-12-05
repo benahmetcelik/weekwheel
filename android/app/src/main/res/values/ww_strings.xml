@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ww_widget_small_label">Weekwheel: next chore</string>
+    <string name="ww_widget_medium_label">Weekwheel: next 3 chores (Pro)</string>
+    <string name="ww_widget_small_desc">Your next chore and how many days are left</string>
+    <string name="ww_widget_medium_desc">Your next three chores</string>
+</resources>

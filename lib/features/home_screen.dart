@@ -55,8 +55,9 @@ class HomeScreen extends StatelessWidget {
                       for (final o in list) _Row(state: s, o: o),
                     ]),
             ),
-            CoreBanner(adsRemoved: s.adsRemoved),
           ]),
+          // Banner as the bottom bar: the Scaffold places the FAB above it, never over the ad.
+          bottomNavigationBar: CoreBanner(adsRemoved: s.adsRemoved),
         );
       },
     );

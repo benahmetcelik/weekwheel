@@ -17,10 +17,16 @@ for t in "${targets[@]}"; do
     flutter build apk --release --build-name "$VER" --build-number "$NUM" $DEFS
     cp build/app/outputs/flutter-apk/app-release.apk "Builds/Android/Weekwheel-$VER($NUM).apk"
   else
-    flutter build ipa --release --build-name "$VER" --build-number "$NUM" $DEFS \
-      --export-method app-store 2>&1 | tail -5 || true
+    # flutter compiles Dart/assets; xcodebuild archives with the ASC API key so automatic signing can
+    # register the widget extension + app group (no Xcode account needed on this Mac).
+    flutter build ios --release --no-codesign --build-name "$VER" --build-number "$NUM" $DEFS
+    set -a; . /Volumes/MacSSD/games/keys/asc.env; set +a
+    P8=/Volumes/MacSSD/games/keys/AuthKey_${ASC_KEY_ID}.p8
+    AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$P8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
     mkdir -p Builds/iOS; rm -rf Builds/iOS/App.xcarchive
-    [ -d build/ios/archive/Runner.xcarchive ] && cp -R build/ios/archive/Runner.xcarchive Builds/iOS/App.xcarchive
+    xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+      -destination generic/platform=iOS -archivePath Builds/iOS/App.xcarchive DEVELOPMENT_TEAM="$TEAM" \
+      "${AUTH[@]}" archive > Builds/iOS/archive.log 2>&1 || { tail -30 Builds/iOS/archive.log; exit 1; }
   fi
 done
 echo "build_release done: $VER($NUM)"

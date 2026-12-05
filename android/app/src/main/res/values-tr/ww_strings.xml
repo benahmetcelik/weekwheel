@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ww_widget_small_label">Weekwheel: sıradaki iş</string>
+    <string name="ww_widget_medium_label">Weekwheel: sıradaki 3 iş (Pro)</string>
+    <string name="ww_widget_small_desc">Sıradaki işiniz ve kalan gün sayısı</string>
+    <string name="ww_widget_medium_desc">Sıradaki üç işiniz</string>
+</resources>
