@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
 import 'data/chore_repo.dart';
@@ -57,8 +58,9 @@ class WeekwheelApp extends StatelessWidget {
         locale: state.core.l10n.locale,
         supportedLocales: const [Locale('en'), Locale('tr')],
         localizationsDelegates: const [
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
         ],
         home: Shell(state: state),
       ),

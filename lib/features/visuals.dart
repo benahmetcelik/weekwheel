@@ -56,12 +56,9 @@ class WheelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant WheelPainter o) =>
-      o.chore.everyNWeeks != chore.everyNWeeks ||
-      o.chore.weekdays.join() != chore.weekdays.join() ||
-      o.chore.monthlyNth != chore.monthlyNth ||
-      o.color != color ||
-      o.progress != progress;
+  // The editor mutates one Chore in place, so identity/field comparison would miss changes.
+  @override
+  bool shouldRepaint(covariant WheelPainter o) => true;
 }
 
 class ChoreChip extends StatelessWidget {

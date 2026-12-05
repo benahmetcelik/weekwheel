@@ -45,6 +45,7 @@ android {
 
     buildTypes {
         release {
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (!ksPath.isNullOrEmpty()) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")
         }
     }

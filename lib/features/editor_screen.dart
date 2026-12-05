@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -38,6 +39,25 @@ class _EditorScreenState extends State<EditorScreen> {
   void _setAnchor(bool next) {
     nextWeek = next;
     c.anchorDate = s.today.add(Duration(days: next ? 7 : 0));
+  }
+
+  /// Tapping a wheel segment toggles that weekday (same rules as the day chips).
+  void _tapWheel(Offset p, Size size) {
+    final v = p - size.center(Offset.zero);
+    if (v.distance < size.width * 0.12 || v.distance > size.width / 2) return;
+    var a = math.atan2(v.dy, v.dx) + math.pi / 2;
+    if (a < 0) a += 2 * math.pi;
+    final d = (a / (2 * math.pi / 7)).floor() % 7 + 1;
+    final monthly = c.monthlyNth != null;
+    setState(() {
+      if (monthly) {
+        c.weekdays = [d];
+      } else if (!c.weekdays.contains(d)) {
+        c.weekdays = ([...c.weekdays, d]..sort());
+      } else if (c.weekdays.length > 1) {
+        c.weekdays = c.weekdays.where((e) => e != d).toList();
+      }
+    });
   }
 
   String _next() {
@@ -112,7 +132,12 @@ class _EditorScreenState extends State<EditorScreen> {
           child: SizedBox(
             width: 180,
             height: 180,
-            child: CustomPaint(key: const Key('wheel'), painter: WheelPainter(c, color, cs.onSurface)),
+            child: GestureDetector(
+              key: const Key('wheel_tap'),
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (t) => _tapWheel(t.localPosition, const Size(180, 180)),
+              child: CustomPaint(key: const Key('wheel'), painter: WheelPainter(c, color, cs.onSurface)),
+            ),
           ),
         ),
         Center(child: Text(s.tr('wheel_hint'), style: Theme.of(context).textTheme.bodySmall)),
