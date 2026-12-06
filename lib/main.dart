@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
@@ -34,10 +36,23 @@ const appCoreConfig = AppCoreConfig(
   iosRewarded: String.fromEnvironment('ADMOB_IOS_REWARDED'),
 );
 
+/// Font (SIL OFL) and sound (CC0) notices for the licenses page.
+void registerLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Figtree'], await rootBundle.loadString('assets/fonts/LICENSE-Figtree.txt'));
+    yield LicenseEntryWithLineBreaks(
+      ['Kenney Interface Sounds'],
+      await rootBundle.loadString('assets/Licenses/LICENSE-Kenney-interface-sounds.txt'),
+    );
+    yield const LicenseEntryWithLineBreaks(['Open Doodles'], 'Open Doodles by Pablo Stanley, CC0 1.0 (public domain).');
+  });
+}
+
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerLicenses();
   final core = await AppCore.boot(appCoreConfig);
   final packs = await loadPacks();
   final state = AppState(
@@ -115,20 +130,20 @@ class _ShellState extends State<Shell> {
           selectedIndex: index,
           onDestinationSelected: (i) => setState(() => index = i),
           destinations: [
-            NavigationDestination(key: const Key('nav_home'), icon: const Icon(Icons.home_outlined), label: s.tr('nav_home')),
+            NavigationDestination(key: const Key('nav_home'), icon: const Icon(Icons.home_rounded), label: s.tr('nav_home')),
             NavigationDestination(
               key: const Key('nav_calendar'),
-              icon: const Icon(Icons.calendar_month_outlined),
+              icon: const Icon(Icons.calendar_month_rounded),
               label: s.tr('nav_calendar'),
             ),
             NavigationDestination(
               key: const Key('nav_templates'),
-              icon: const Icon(Icons.library_add_outlined),
+              icon: const Icon(Icons.library_add_rounded),
               label: s.tr('nav_templates'),
             ),
             NavigationDestination(
               key: const Key('nav_settings'),
-              icon: const Icon(Icons.settings_outlined),
+              icon: const Icon(Icons.settings_rounded),
               label: s.tr('nav_settings'),
             ),
           ],

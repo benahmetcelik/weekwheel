@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../app_state.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
+import 'display.dart';
 import 'editor_screen.dart';
 import 'visuals.dart';
 
@@ -36,7 +37,7 @@ class HomeScreen extends StatelessWidget {
           floatingActionButton: FloatingActionButton.extended(
             key: const Key('fab_add'),
             onPressed: () => _add(context),
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
             label: Text(s.tr('add_chore')),
           ),
           body: Column(
@@ -51,11 +52,18 @@ class HomeScreen extends StatelessWidget {
                 child: s.chores.isEmpty
                     ? _Empty(state: s, onTemplates: onTemplates)
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                        padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, 96),
                         children: [
                           if (next != null) _Hero(state: s, o: next),
-                          const SizedBox(height: 12),
-                          Text(s.tr('upcoming'), style: Theme.of(context).textTheme.titleSmall),
+                          const SizedBox(height: Gap.xl),
+                          Text(
+                            s.tr('upcoming'),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: Gap.xs),
                           for (final o in list) _Row(state: s, o: o),
                         ],
                       ),
@@ -76,24 +84,35 @@ class _Empty extends StatelessWidget {
   final VoidCallback onTemplates;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final demo = Chore(id: 'demo', name: '', everyNWeeks: 4, weekdays: [1, 3, 5]);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 140,
-            height: 140,
-            child: CustomPaint(painter: WheelPainter(demo, kPalette[0], cs.onSurface, order: state.weekDays)),
+    final t = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // Empty state (DESIGN_RULES §3): one illustration, one sentence, one button; upper-middle, start-aligned.
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.xxl, Gap.xl, Gap.xl),
+      children: [
+        Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.base),
+            child: ColoredBox(
+              // The doodle is black line art: on the dark theme it sits on a light plate so it stays visible.
+              color: dark ? const Color(0xFFF5F5F4) : Colors.transparent,
+              child: Image.asset('assets/illustrations/empty_start.png', key: const Key('empty_art'), width: 240, height: 180),
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(state.tr('nothing_yet'), style: Theme.of(context).textTheme.titleMedium),
-          Text(state.tr('empty_hint')),
-          const SizedBox(height: 12),
-          FilledButton.tonal(key: const Key('btn_pick_template'), onPressed: onTemplates, child: Text(state.tr('nav_templates'))),
-        ],
-      ),
+        ),
+        const SizedBox(height: Gap.xl),
+        Text(state.tr('nothing_yet'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: Gap.sm),
+        Text(state.tr('empty_hint'), style: t.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: Gap.xl),
+        // Tonal: the FAB "Add chore" stays the screen's one filled main action.
+        FilledButton.tonalIcon(
+          key: const Key('btn_pick_template'),
+          onPressed: onTemplates,
+          icon: const Icon(Icons.library_add_rounded),
+          label: Text(state.tr('pick_template')),
+        ),
+      ],
     );
   }
 }
@@ -124,16 +143,16 @@ class _HeroState extends State<_Hero> {
   @override
   Widget build(BuildContext context) {
     final s = widget.state, o = widget.o;
-    final color = kPalette[o.chore.color % kPalette.length];
-    return Card(
+    final cs = Theme.of(context).colorScheme;
+    return Card.filled(
       key: const Key('hero'),
-      color: color.withValues(alpha: 0.18),
+      color: cs.surfaceContainerHighest,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Gap.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.tr('next_up').toUpperCase(), style: Theme.of(context).textTheme.labelMedium),
+            Text(s.tr('next_up'), style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -143,7 +162,10 @@ class _HeroState extends State<_Hero> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(o.chore.name, style: Theme.of(context).textTheme.headlineSmall),
+                      Text(
+                        o.chore.name,
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                       Text(
                         '${s.relative(o.date)} · ${s.formatDate(o.date)}',
                         key: const Key('hero_when'),
@@ -154,9 +176,9 @@ class _HeroState extends State<_Hero> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
+            const SizedBox(height: Gap.lg),
+            SizedBox(
+              width: double.infinity,
               child: FilledButton.tonalIcon(
                 key: const Key('btn_put_out'),
                 icon: TweenAnimationBuilder<double>(
@@ -165,7 +187,7 @@ class _HeroState extends State<_Hero> {
                   duration: const Duration(milliseconds: 220),
                   curve: popping ? Curves.elasticOut : Curves.easeOut,
                   builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                  child: Icon(popping ? Icons.check_circle : Icons.check),
+                  child: Icon(popping ? Icons.check_circle_rounded : Icons.check_rounded),
                 ),
                 label: Text(s.tr(popping ? 'put_out_done' : 'put_out')),
                 onPressed: _putOut,
@@ -192,7 +214,7 @@ class _Row extends StatelessWidget {
       leading: ChoreChip(chore: o.chore, size: 36),
       title: Text(o.chore.name, style: done ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
       subtitle: Text('${s.relative(o.date)} · ${s.formatDate(o.date)}${o.moved ? ' · ${s.tr('moved_label')}' : ''}'),
-      trailing: done ? const Icon(Icons.check_circle, semanticLabel: 'done') : null,
+      trailing: done ? const Icon(Icons.check_circle_rounded, semanticLabel: 'done') : null,
       onTap: () async {
         await Navigator.of(context).push<String>(
           MaterialPageRoute(

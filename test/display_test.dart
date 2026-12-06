@@ -153,7 +153,7 @@ void main() {
       await t.pump();
       await t.tap(find.byKey(const Key('btn_put_out')));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.byIcon(Icons.check_circle), findsWidgets); // tick-pop state
+      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets); // tick-pop state
       expect(haptics, isNotEmpty);
       expect((s.sfx as NoopSfx).played, contains('tap_tick'));
       await t.pump(const Duration(milliseconds: 500));

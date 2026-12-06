@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -122,7 +123,7 @@ class _EditorScreenState extends State<EditorScreen> {
             IconButton(
               key: const Key('btn_delete'),
               tooltip: s.tr('delete'),
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Icons.delete_rounded),
               onPressed: () async {
                 await s.remove(c.id);
                 if (context.mounted) Navigator.of(context).pop();
@@ -137,7 +138,7 @@ class _EditorScreenState extends State<EditorScreen> {
             key: const Key('field_name'),
             controller: name,
             maxLength: 60,
-            decoration: InputDecoration(labelText: s.tr('chore_name'), border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: s.tr('chore_name')),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
@@ -233,7 +234,7 @@ class _EditorScreenState extends State<EditorScreen> {
           ],
           const SizedBox(height: 8),
           Card(
-            child: ListTile(key: const Key('next_date'), leading: const Icon(Icons.event), title: Text(_next())),
+            child: ListTile(key: const Key('next_date'), leading: const Icon(Icons.event_rounded), title: Text(_next())),
           ),
           const SizedBox(height: 8),
           Text(s.tr('icon_label'), style: Theme.of(context).textTheme.titleSmall),
@@ -266,7 +267,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       child: CircleAvatar(
                         radius: 14,
                         backgroundColor: kPalette[i],
-                        child: c.color == i ? const Icon(Icons.check, color: Colors.white, size: 16) : null,
+                        child: c.color == i ? const Icon(Icons.check_rounded, color: Colors.white, size: 16) : null,
                       ),
                     ),
                   ),
@@ -328,25 +329,41 @@ class _EditorScreenState extends State<EditorScreen> {
 }
 
 /// Paywall sheet: Pro purchase (behind the parental gate) or a rewarded extra slot. Calm, never during editing.
+/// States what is included, the price and that it is a one-time purchase, with restore (DESIGN_RULES §3).
 class ProSheet extends StatelessWidget {
   const ProSheet({super.key, required this.state});
   final AppState state;
   @override
   Widget build(BuildContext context) {
     final s = state;
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    Widget benefit(String key) => ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(Icons.check_rounded, color: cs.primary),
+      title: Text(s.tr(key), style: t.bodyLarge),
+    );
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(s.tr('go_pro'), style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(s.tr('free_limit_reached', {'n': '${s.limit}'})),
-            Text(s.tr('pro_desc')),
-            const SizedBox(height: 16),
+            Text(s.tr('go_pro'), style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: Gap.sm),
+            if (s.chores.length >= s.limit)
+              Text(s.tr('free_limit_reached', {'n': '${s.limit}'}), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: Gap.sm),
+            benefit('pro_b_unlimited'),
+            benefit('pro_b_widgets'),
+            benefit('pro_b_themes'),
+            benefit('pro_b_noads'),
+            const SizedBox(height: Gap.lg),
             FilledButton(key: const Key('btn_buy_pro'), onPressed: () => buyPro(context, s), child: Text(proButtonLabel(s))),
+            const SizedBox(height: Gap.sm),
+            Text(s.tr('pro_once'), textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             if (s.canAddRewardedSlot)
               TextButton(
                 key: const Key('btn_watch_slot'),
@@ -356,6 +373,13 @@ class ProSheet extends StatelessWidget {
                 },
                 child: Text(s.tr('watch_for_slot')),
               ),
+            TextButton(
+              key: const Key('btn_restore'),
+              onPressed: () async {
+                if (await ParentalGate.ask(context, s.core.l10n)) await s.core.iap.restore();
+              },
+              child: Text(s.core.l10n.t('core.restore')),
+            ),
           ],
         ),
       ),

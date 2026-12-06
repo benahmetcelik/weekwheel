@@ -28,13 +28,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             ListTile(
               key: const Key('act_skip'),
-              leading: const Icon(Icons.skip_next),
+              leading: const Icon(Icons.skip_next_rounded),
               title: Text(s.tr('skip_once')),
               onTap: () => Navigator.pop(ctx, 'skip'),
             ),
             ListTile(
               key: const Key('act_move'),
-              leading: const Icon(Icons.east),
+              leading: const Icon(Icons.east_rounded),
               title: Text(s.tr('moved_to')),
               onTap: () => Navigator.pop(ctx, 'move'),
             ),
@@ -78,17 +78,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: [
                   IconButton(
                     key: const Key('cal_prev'),
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(Icons.chevron_left_rounded),
                     onPressed: () => setState(() => month = DateTime.utc(month.year, month.month - 1)),
                   ),
-                  Text(
-                    MaterialLocalizations.of(context).formatMonthYear(month),
-                    key: const Key('cal_month'),
-                    style: Theme.of(context).textTheme.titleMedium,
+                  Expanded(
+                    child: Text(
+                      MaterialLocalizations.of(context).formatMonthYear(month),
+                      key: const Key('cal_month'),
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
                   IconButton(
                     key: const Key('cal_next'),
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(Icons.chevron_right_rounded),
                     onPressed: () => setState(() => month = DateTime.utc(month.year, month.month + 1)),
                   ),
                 ],
@@ -125,7 +129,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               subtitle: Text(patternSummary(o.chore, s.tr)),
                               onLongPress: () => _actions(o),
                               trailing: IconButton(
-                                icon: const Icon(Icons.more_vert),
+                                icon: const Icon(Icons.more_vert_rounded),
                                 tooltip: s.tr('skip_once'),
                                 onPressed: () => _actions(o),
                               ),
@@ -147,24 +151,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
       key: Key('cal_day_${d.day}'),
+      borderRadius: BorderRadius.circular(Radii.base),
       onTap: () => setState(() => selected = d),
       child: Container(
         margin: const EdgeInsets.all(1),
         decoration: BoxDecoration(
-          color: sel ? cs.primaryContainer : null,
-          border: d == s.today ? Border.all(color: cs.primary) : null,
-          borderRadius: BorderRadius.circular(8),
+          color: sel ? cs.primary.withValues(alpha: 0.16) : null,
+          border: d == s.today ? Border.all(color: cs.primary, width: 1.5) : null,
+          borderRadius: BorderRadius.circular(Radii.base),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('${d.day}'),
+            Text('${d.day}', style: TextStyle(fontWeight: sel || d == s.today ? FontWeight.w700 : FontWeight.w500)),
             const SizedBox(height: 2),
             Wrap(
               spacing: 2,
               children: [
                 for (final o in items.take(4))
-                  Icon(iconFor(o.chore.icon), size: 9, color: kPalette[o.chore.color % kPalette.length]),
+                  Icon(iconFor(o.chore.icon), size: 10, color: kPalette[o.chore.color % kPalette.length]),
               ],
             ),
           ],

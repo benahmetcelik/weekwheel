@@ -21,8 +21,8 @@ internal object WidgetData {
     )
 
     val palette = intArrayOf(
-        0xFF2E7D6B.toInt(), 0xFF2F6FB5.toInt(), 0xFFE0A030.toInt(), 0xFF6BA43A.toInt(),
-        0xFFD9694C.toInt(), 0xFF7B5EA7.toInt(), 0xFFB5475E.toInt(), 0xFF5F6B73.toInt(),
+        0xFF047857.toInt(), 0xFF1D4ED8.toInt(), 0xFFD97706.toInt(), 0xFF4D7C0F.toInt(),
+        0xFFEA580C.toInt(), 0xFF6D28D9.toInt(), 0xFFBE123C.toInt(), 0xFF57534E.toInt(),
     )
 
     fun load(context: Context): Payload {
@@ -70,7 +70,7 @@ class NextChoreWidget : AppWidgetProvider() {
             val next = p.items.firstOrNull()
             v.setTextViewText(R.id.ww_title, p.title)
             when {
-                !allowed -> { v.setTextViewText(R.id.ww_name, p.locked); v.setViewVisibility(R.id.ww_when, View.GONE); v.setInt(R.id.ww_dot, "setColorFilter", 0xFF9E9E9E.toInt()) }
+                !allowed -> { v.setTextViewText(R.id.ww_name, p.locked); v.setViewVisibility(R.id.ww_when, View.GONE); v.setInt(R.id.ww_dot, "setColorFilter", 0xFFA8A29E.toInt()) }
                 next == null -> { v.setTextViewText(R.id.ww_name, p.empty); v.setViewVisibility(R.id.ww_when, View.GONE); v.setInt(R.id.ww_dot, "setColorFilter", WidgetData.palette[0]) }
                 else -> {
                     v.setTextViewText(R.id.ww_name, next.name)

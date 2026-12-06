@@ -1,6 +1,6 @@
 # Store listing (EN)
 
-**Title (≤30):** Weekwheel: Bin Day & Chores  (28 chars)
+**Title (≤30):** Weekwheel: Bin Day Reminder  (27 chars)
 
 **Subtitle (iOS, ≤30):** Bin days & home chore rota  (26 chars)
 

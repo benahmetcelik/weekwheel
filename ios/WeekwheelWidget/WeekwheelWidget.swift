@@ -4,10 +4,10 @@ import WidgetKit
 // Reads the payload written by lib/services/widget_sync.dart (home_widget, app group defaults).
 private let appGroup = "group.com.benahmetcelik.weekwheel"
 private let palette: [Color] = [
-  Color(red: 0.18, green: 0.49, blue: 0.42), Color(red: 0.18, green: 0.44, blue: 0.71),
-  Color(red: 0.88, green: 0.63, blue: 0.19), Color(red: 0.42, green: 0.64, blue: 0.23),
-  Color(red: 0.85, green: 0.41, blue: 0.30), Color(red: 0.48, green: 0.37, blue: 0.65),
-  Color(red: 0.71, green: 0.28, blue: 0.37), Color(red: 0.37, green: 0.42, blue: 0.45),
+  Color(red: 0.02, green: 0.47, blue: 0.34), Color(red: 0.11, green: 0.31, blue: 0.85),
+  Color(red: 0.85, green: 0.47, blue: 0.02), Color(red: 0.30, green: 0.49, blue: 0.06),
+  Color(red: 0.92, green: 0.35, blue: 0.05), Color(red: 0.43, green: 0.16, blue: 0.85),
+  Color(red: 0.75, green: 0.07, blue: 0.24), Color(red: 0.34, green: 0.33, blue: 0.31),
 ]
 
 struct ChoreItem { let name: String; let date: Date; let color: Int }

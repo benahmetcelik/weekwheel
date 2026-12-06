@@ -5,34 +5,35 @@ import 'package:flutter/material.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
 
+/// Chore colours, matching real bin colours. Tailwind 600/700 tones so white glyphs stay readable.
 const kPalette = <Color>[
-  Color(0xFF2E7D6B),
-  Color(0xFF2F6FB5),
-  Color(0xFFE0A030),
-  Color(0xFF6BA43A),
-  Color(0xFFD9694C),
-  Color(0xFF7B5EA7),
-  Color(0xFFB5475E),
-  Color(0xFF5F6B73),
+  Color(0xFF047857), // emerald-700
+  Color(0xFF1D4ED8), // blue-700
+  Color(0xFFD97706), // amber-600
+  Color(0xFF4D7C0F), // lime-700
+  Color(0xFFEA580C), // orange-600
+  Color(0xFF6D28D9), // violet-700
+  Color(0xFFBE123C), // rose-700
+  Color(0xFF57534E), // stone-600
 ];
-const kColorNames = ['teal', 'blue', 'amber', 'green', 'coral', 'purple', 'rose', 'slate'];
+const kColorNames = ['green', 'blue', 'amber', 'lime', 'orange', 'violet', 'rose', 'grey'];
 
 const kIcons = <String, IconData>{
-  'delete': Icons.delete_outline,
-  'recycling': Icons.recycling,
-  'yard': Icons.yard_outlined,
-  'compost': Icons.compost,
-  'newspaper': Icons.newspaper,
-  'wine_bar': Icons.wine_bar_outlined,
-  'air': Icons.air,
-  'notifications_active': Icons.notifications_active_outlined,
-  'cleaning_services': Icons.cleaning_services_outlined,
-  'chair': Icons.chair_outlined,
-  'local_fire_department': Icons.local_fire_department_outlined,
-  'water_drop': Icons.water_drop_outlined,
+  'delete': Icons.delete_rounded,
+  'recycling': Icons.recycling_rounded,
+  'yard': Icons.yard_rounded,
+  'compost': Icons.compost_rounded,
+  'newspaper': Icons.newspaper_rounded,
+  'wine_bar': Icons.wine_bar_rounded,
+  'air': Icons.air_rounded,
+  'notifications_active': Icons.notifications_active_rounded,
+  'cleaning_services': Icons.cleaning_services_rounded,
+  'chair': Icons.chair_rounded,
+  'local_fire_department': Icons.local_fire_department_rounded,
+  'water_drop': Icons.water_drop_rounded,
 };
 
-IconData iconFor(String k) => kIcons[k] ?? Icons.delete_outline;
+IconData iconFor(String k) => kIcons[k] ?? Icons.delete_rounded;
 
 /// The wheel: one ring per week of the cycle, 7 day segments each. Filled = chore happens.
 class WheelPainter extends CustomPainter {

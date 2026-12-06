@@ -1,6 +1,6 @@
 # Store listing (AR)
 
-**Title (≤30):** Weekwheel: يوم القمامة والمهام
+**Title (≤30):** Weekwheel: تذكير يوم القمامة
 
 **Subtitle (iOS, ≤30):** جدول القمامة ومهام المنزل
 

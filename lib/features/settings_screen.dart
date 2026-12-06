@@ -75,7 +75,7 @@ class AppSettingsScreen extends StatelessWidget {
         adsRemoved: () => s.adsRemoved,
         extra: [
           ListTile(
-            leading: const Icon(Icons.workspace_premium_outlined),
+            leading: const Icon(Icons.workspace_premium_rounded),
             title: Text(s.tr('go_pro')),
             subtitle: Text(s.isPro ? s.tr('pro_active') : s.tr('pro_desc')),
             // No placeholder while the store price is unknown (offline, store screenshots).
@@ -91,7 +91,7 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           ListTile(
             key: const Key('default_remind'),
-            leading: const Icon(Icons.alarm),
+            leading: const Icon(Icons.alarm_rounded),
             title: Text(s.tr('default_remind')),
             trailing: Text(formatMinutes(context, s.remindMinutes, s.use24h)),
             onTap: () async {
@@ -104,7 +104,7 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           ListTile(
             key: const Key('theme_tile'),
-            leading: const Icon(Icons.palette_outlined),
+            leading: const Icon(Icons.palette_rounded),
             title: Text(s.tr('theme')),
             subtitle: Text(s.tr('theme_${kThemes[s.activeTheme].key}')),
             trailing: CircleAvatar(radius: 10, backgroundColor: kThemes[s.activeTheme].seed),
@@ -115,14 +115,14 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           SwitchListTile(
             key: const Key('h24_switch'),
-            secondary: const Icon(Icons.schedule),
+            secondary: const Icon(Icons.schedule_rounded),
             title: Text(s.tr('use_24h')),
             value: s.use24h,
             onChanged: s.setUse24h,
           ),
           SwitchListTile(
             key: const Key('week_start_switch'),
-            secondary: const Icon(Icons.view_week_outlined),
+            secondary: const Icon(Icons.view_week_rounded),
             title: Text(s.tr('week_start_sunday')),
             subtitle: Text(s.tr(s.sundayFirst ? 'week_starts_sun' : 'week_start')),
             value: s.sundayFirst,
@@ -130,7 +130,7 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           ListTile(
             key: const Key('chime_tile'),
-            leading: const Icon(Icons.music_note_outlined),
+            leading: const Icon(Icons.music_note_rounded),
             title: Text(s.tr('chime')),
             subtitle: Text(s.tr(kChimes[s.chime])),
             onTap: () => showModalBottomSheet<void>(
@@ -140,7 +140,7 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           ListTile(
             key: const Key('backup_export'),
-            leading: const Icon(Icons.upload_file),
+            leading: const Icon(Icons.upload_file_rounded),
             title: Text(s.tr('backup_export')),
             enabled: s.isPro,
             subtitle: s.isPro ? null : Text(s.tr('go_pro')),
@@ -148,14 +148,14 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           ListTile(
             key: const Key('backup_import'),
-            leading: const Icon(Icons.download),
+            leading: const Icon(Icons.download_rounded),
             title: Text(s.tr('backup_import')),
             onTap: () => _import(context),
           ),
-          ListTile(key: const Key('widget_help'), leading: const Icon(Icons.widgets_outlined), title: Text(s.tr('widget_help'))),
+          ListTile(key: const Key('widget_help'), leading: const Icon(Icons.widgets_rounded), title: Text(s.tr('widget_help'))),
           ListTile(
             key: const Key('tip_tile'),
-            leading: const Icon(Icons.favorite_outline),
+            leading: const Icon(Icons.favorite_rounded),
             title: Text(s.tr('tip_title')),
             subtitle: Text(s.tr('tip_desc')),
             trailing: s.core.iap.priceOf(kTip) == null ? null : Text(s.core.iap.priceOf(kTip)!, key: const Key('price_tip')),
@@ -191,10 +191,10 @@ class ThemeSheet extends StatelessWidget {
                       ? (!kThemes[i].free && !s.isPro ? Text(s.tr('theme_trial_on')) : null)
                       : Text(s.tr('theme_pro')),
                   trailing: s.activeTheme == i
-                      ? const Icon(Icons.check_circle)
+                      ? const Icon(Icons.check_circle_rounded)
                       : s.themeUnlocked(i)
                       ? null
-                      : const Icon(Icons.lock_outline),
+                      : const Icon(Icons.lock_rounded),
                   onTap: () async {
                     if (s.themeUnlocked(i)) {
                       await s.setTheme(i);
@@ -270,9 +270,9 @@ class ChimeSheet extends StatelessWidget {
             for (var i = 0; i < kChimes.length; i++)
               ListTile(
                 key: Key('chime_$i'),
-                leading: Icon(s.chime == i ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                leading: Icon(s.chime == i ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded),
                 title: Text(s.tr(kChimes[i])),
-                trailing: const Icon(Icons.play_arrow),
+                trailing: const Icon(Icons.play_arrow_rounded),
                 onTap: () => s.setChime(i),
               ),
           ],
