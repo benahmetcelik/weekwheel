@@ -3,7 +3,7 @@
     android:id="@+id/ww_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="12dp" android:background="@drawable/ww_widget_bg">
     <TextView android:id="@+id/ww_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#FF047857" android:textSize="12sp" android:textStyle="bold" android:text="Next up"/>
+        android:textColor="#FF4F46E5" android:textSize="12sp" android:textStyle="bold" android:text="Next up"/>
     <TextView android:id="@+id/ww_message" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textColor="#FF1C1917" android:textSize="15sp" android:layout_marginTop="8dp" android:visibility="gone"/>
     <LinearLayout android:id="@+id/ww_row1" android:layout_width="match_parent" android:layout_height="wrap_content"

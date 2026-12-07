@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:weekwheel/app_state.dart';
@@ -53,13 +53,11 @@ void main() {
     await t.binding.setSurfaceSize(const Size(420, 900));
     await t.pumpWidget(WeekwheelApp(state: s));
     await t.pump();
-    final homeScaffold = t.widget<Scaffold>(
-      find.ancestor(of: find.byKey(const Key('fab_add')), matching: find.byType(Scaffold)).first,
-    );
-    expect(homeScaffold.bottomNavigationBar, isA<CoreBanner>());
     final banner = t.getRect(find.byType(CoreBanner));
-    final fab = t.getRect(find.byKey(const Key('fab_add')));
-    expect(fab.bottom, lessThanOrEqualTo(banner.top));
+    final add = t.getRect(find.byKey(const Key('fab_add')));
+    final putOut = t.getRect(find.byKey(const Key('btn_put_out')));
+    expect(add.bottom, lessThanOrEqualTo(banner.top));
+    expect(banner.bottom, lessThan(putOut.top)); // never next to the bottom button
     expect(find.text('Put out'), findsOneWidget); // single check mark: icon only, no ✓ glyph
     expect(find.textContaining('✓'), findsNothing);
   });

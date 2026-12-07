@@ -1,17 +1,18 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
 
-/// Chore colours, matching real bin colours. Tailwind 600/700 tones so white glyphs stay readable.
+/// Chore colours, matching real bin colours. Tailwind 600/700 tones so white text keeps 4.5:1.
 const kPalette = <Color>[
   Color(0xFF047857), // emerald-700
   Color(0xFF1D4ED8), // blue-700
-  Color(0xFFD97706), // amber-600
+  Color(0xFFB45309), // amber-700
   Color(0xFF4D7C0F), // lime-700
-  Color(0xFFEA580C), // orange-600
+  Color(0xFFC2410C), // orange-700
   Color(0xFF6D28D9), // violet-700
   Color(0xFFBE123C), // rose-700
   Color(0xFF57534E), // stone-600
@@ -19,21 +20,21 @@ const kPalette = <Color>[
 const kColorNames = ['green', 'blue', 'amber', 'lime', 'orange', 'violet', 'rose', 'grey'];
 
 const kIcons = <String, IconData>{
-  'delete': Icons.delete_rounded,
-  'recycling': Icons.recycling_rounded,
-  'yard': Icons.yard_rounded,
-  'compost': Icons.compost_rounded,
-  'newspaper': Icons.newspaper_rounded,
-  'wine_bar': Icons.wine_bar_rounded,
-  'air': Icons.air_rounded,
-  'notifications_active': Icons.notifications_active_rounded,
-  'cleaning_services': Icons.cleaning_services_rounded,
-  'chair': Icons.chair_rounded,
-  'local_fire_department': Icons.local_fire_department_rounded,
-  'water_drop': Icons.water_drop_rounded,
+  'delete': FLucideIcons.trash2,
+  'recycling': FLucideIcons.recycle,
+  'yard': FLucideIcons.trees,
+  'compost': FLucideIcons.sprout,
+  'newspaper': FLucideIcons.newspaper,
+  'wine_bar': FLucideIcons.wine,
+  'air': FLucideIcons.wind,
+  'notifications_active': FLucideIcons.bellRing,
+  'cleaning_services': FLucideIcons.brushCleaning,
+  'chair': FLucideIcons.armchair,
+  'local_fire_department': FLucideIcons.flame,
+  'water_drop': FLucideIcons.droplet,
 };
 
-IconData iconFor(String k) => kIcons[k] ?? Icons.delete_rounded;
+IconData iconFor(String k) => kIcons[k] ?? FLucideIcons.trash2;
 
 /// The wheel: one ring per week of the cycle, 7 day segments each. Filled = chore happens.
 class WheelPainter extends CustomPainter {
@@ -66,21 +67,22 @@ class WheelPainter extends CustomPainter {
     }
   }
 
-  @override
   // The editor mutates one Chore in place, so identity/field comparison would miss changes.
   @override
   bool shouldRepaint(covariant WheelPainter o) => true;
 }
 
-class ChoreChip extends StatelessWidget {
-  const ChoreChip({super.key, required this.chore, this.size = 40});
-  final Chore chore;
+/// The bin colour as a dot, the one mark that identifies a chore in lists.
+class ColorDot extends StatelessWidget {
+  const ColorDot(this.color, {super.key, this.size = 12});
+  final int color;
   final double size;
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: size / 2,
-    backgroundColor: kPalette[chore.color % kPalette.length],
-    child: Icon(iconFor(chore.icon), color: Colors.white, size: size * 0.55),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: kPalette[color % kPalette.length], shape: BoxShape.circle),
+    ),
   );
 }
 

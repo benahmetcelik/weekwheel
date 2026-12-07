@@ -21,8 +21,8 @@ internal object WidgetData {
     )
 
     val palette = intArrayOf(
-        0xFF047857.toInt(), 0xFF1D4ED8.toInt(), 0xFFD97706.toInt(), 0xFF4D7C0F.toInt(),
-        0xFFEA580C.toInt(), 0xFF6D28D9.toInt(), 0xFFBE123C.toInt(), 0xFF57534E.toInt(),
+        0xFF047857.toInt(), 0xFF1D4ED8.toInt(), 0xFFB45309.toInt(), 0xFF4D7C0F.toInt(),
+        0xFFC2410C.toInt(), 0xFF6D28D9.toInt(), 0xFFBE123C.toInt(), 0xFF57534E.toInt(),
     )
 
     fun load(context: Context): Payload {

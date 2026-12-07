@@ -1,10 +1,12 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
 import 'display.dart';
+import 'ui.dart';
 import 'visuals.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -20,26 +22,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
   AppState get s => widget.state;
 
   Future<void> _actions(Occurrence o) async {
-    final what = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('act_skip'),
-              leading: const Icon(Icons.skip_next_rounded),
-              title: Text(s.tr('skip_once')),
-              onTap: () => Navigator.pop(ctx, 'skip'),
-            ),
-            ListTile(
-              key: const Key('act_move'),
-              leading: const Icon(Icons.east_rounded),
-              title: Text(s.tr('moved_to')),
-              onTap: () => Navigator.pop(ctx, 'move'),
-            ),
-          ],
-        ),
+    final what = await showSheet<String>(
+      context,
+      (ctx) => FItemGroup(
+        children: [
+          FItem(
+            key: const Key('act_skip'),
+            prefix: const Icon(FLucideIcons.skipForward),
+            title: Text(s.tr('skip_once')),
+            onPress: () => Navigator.pop(ctx, 'skip'),
+          ),
+          FItem(
+            key: const Key('act_move'),
+            prefix: const Icon(FLucideIcons.arrowRight),
+            title: Text(s.tr('moved_to')),
+            onPress: () => Navigator.pop(ctx, 'move'),
+          ),
+        ],
       ),
     );
     if (what == 'skip') {
@@ -69,44 +68,51 @@ class _CalendarScreenState extends State<CalendarScreen> {
           byDay.putIfAbsent(dateKey(o.date), () => []).add(o);
         }
         final dayList = byDay[dateKey(selected)] ?? const <Occurrence>[];
-        return Scaffold(
-          appBar: AppBar(title: Text(s.tr('calendar_title'))),
-          body: Column(
+        final type = context.theme.typography;
+        return FScaffold(
+          childPad: false,
+          header: FHeader(title: Text(s.tr('calendar_title'))),
+          child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    key: const Key('cal_prev'),
-                    icon: const Icon(Icons.chevron_left_rounded),
-                    onPressed: () => setState(() => month = DateTime.utc(month.year, month.month - 1)),
-                  ),
-                  Expanded(
-                    child: Text(
-                      MaterialLocalizations.of(context).formatMonthYear(month),
-                      key: const Key('cal_month'),
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
+                child: Row(
+                  children: [
+                    FButton.icon(
+                      key: const Key('cal_prev'),
+                      variant: .ghost,
+                      onPress: () => setState(() => month = DateTime.utc(month.year, month.month - 1)),
+                      child: const Icon(FLucideIcons.chevronLeft),
                     ),
-                  ),
-                  IconButton(
-                    key: const Key('cal_next'),
-                    icon: const Icon(Icons.chevron_right_rounded),
-                    onPressed: () => setState(() => month = DateTime.utc(month.year, month.month + 1)),
-                  ),
-                ],
+                    Expanded(
+                      child: Text(
+                        MaterialLocalizations.of(context).formatMonthYear(month),
+                        key: const Key('cal_month'),
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.display.md.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    FButton.icon(
+                      key: const Key('cal_next'),
+                      variant: .ghost,
+                      onPress: () => setState(() => month = DateTime.utc(month.year, month.month + 1)),
+                      child: const Icon(FLucideIcons.chevronRight),
+                    ),
+                  ],
+                ),
               ),
               Row(
                 children: [
                   for (final d in s.weekDays)
                     Expanded(
-                      child: Center(child: Text(s.tr('wd_$d'), style: Theme.of(context).textTheme.labelSmall)),
+                      child: Center(child: Text(s.tr('wd_$d'), style: type.body.xs2)),
                     ),
                 ],
               ),
               GridView.count(
                 shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 7,
                 childAspectRatio: 1.15,
@@ -115,24 +121,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   for (var day = 1; day <= dim; day++) _cell(context, DateTime.utc(month.year, month.month, day), byDay),
                 ],
               ),
-              const Divider(),
+              const FDivider(),
               Expanded(
                 child: dayList.isEmpty
-                    ? Center(child: Text(s.tr('nothing_this_day')))
+                    ? Center(child: Text(s.tr('nothing_this_day'), style: type.body.sm))
                     : ListView(
+                        padding: EdgeInsets.zero,
                         children: [
                           for (final o in dayList)
-                            ListTile(
+                            FItem(
                               key: Key('cal_item_${o.chore.id}'),
-                              leading: ChoreChip(chore: o.chore, size: 36),
+                              prefix: Icon(iconFor(o.chore.icon), color: kPalette[o.chore.color % kPalette.length]),
                               title: Text(o.chore.name),
                               subtitle: Text(patternSummary(o.chore, s.tr)),
                               onLongPress: () => _actions(o),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.more_vert_rounded),
-                                tooltip: s.tr('skip_once'),
-                                onPressed: () => _actions(o),
-                              ),
+                              onPress: () => _actions(o),
+                              suffix: const Icon(FLucideIcons.ellipsis),
                             ),
                         ],
                       ),
@@ -148,30 +152,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _cell(BuildContext context, DateTime d, Map<String, List<Occurrence>> byDay) {
     final items = byDay[dateKey(d)] ?? const <Occurrence>[];
     final sel = d == selected;
-    final cs = Theme.of(context).colorScheme;
-    return InkWell(
+    final colors = context.theme.colors;
+    final radius = context.theme.style.borderRadius.md;
+    return FTappable(
       key: Key('cal_day_${d.day}'),
-      borderRadius: BorderRadius.circular(Radii.base),
-      onTap: () => setState(() => selected = d),
+      onPress: () => setState(() => selected = d),
       child: Container(
         margin: const EdgeInsets.all(1),
         decoration: BoxDecoration(
-          color: sel ? cs.primary.withValues(alpha: 0.16) : null,
-          border: d == s.today ? Border.all(color: cs.primary, width: 1.5) : null,
-          borderRadius: BorderRadius.circular(Radii.base),
+          color: sel ? colors.primary.withValues(alpha: 0.16) : null,
+          border: d == s.today ? Border.all(color: colors.primary, width: 1.5) : null,
+          borderRadius: radius,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('${d.day}', style: TextStyle(fontWeight: sel || d == s.today ? FontWeight.w700 : FontWeight.w500)),
-            const SizedBox(height: 2),
-            Wrap(
-              spacing: 2,
-              children: [
-                for (final o in items.take(4))
-                  Icon(iconFor(o.chore.icon), size: 10, color: kPalette[o.chore.color % kPalette.length]),
-              ],
+            Text(
+              '${d.day}',
+              style: context.theme.typography.body.xs.copyWith(
+                fontWeight: sel || d == s.today ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
+            const SizedBox(height: 2),
+            Wrap(spacing: 2, children: [for (final o in items.take(4)) ColorDot(o.chore.color, size: 7)]),
           ],
         ),
       ),

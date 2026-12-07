@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weekwheel/app_state.dart';
@@ -64,7 +65,7 @@ void main() {
     testWidgets('picking a theme recolours the app; a locked one opens the Pro / video sheet', (t) async {
       final (s, _) = await makeState();
       await openSettings(t, s);
-      Color primary() => Theme.of(t.element(find.byKey(const Key('theme_tile')))).colorScheme.primary;
+      Color primary() => FTheme.of(t.element(find.byKey(const Key('theme_tile')))).colors.primary;
       final before = primary();
       await t.tap(find.byKey(const Key('theme_tile')));
       await t.pumpAndSettle();
@@ -153,7 +154,7 @@ void main() {
       await t.pump();
       await t.tap(find.byKey(const Key('btn_put_out')));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets); // tick-pop state
+      expect(find.byIcon(FLucideIcons.circleCheck), findsWidgets); // tick-pop state
       expect(haptics, isNotEmpty);
       expect((s.sfx as NoopSfx).played, contains('tap_tick'));
       await t.pump(const Duration(milliseconds: 500));

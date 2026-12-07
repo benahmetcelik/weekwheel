@@ -5,8 +5,8 @@ import WidgetKit
 private let appGroup = "group.com.benahmetcelik.weekwheel"
 private let palette: [Color] = [
   Color(red: 0.02, green: 0.47, blue: 0.34), Color(red: 0.11, green: 0.31, blue: 0.85),
-  Color(red: 0.85, green: 0.47, blue: 0.02), Color(red: 0.30, green: 0.49, blue: 0.06),
-  Color(red: 0.92, green: 0.35, blue: 0.05), Color(red: 0.43, green: 0.16, blue: 0.85),
+  Color(red: 0.71, green: 0.33, blue: 0.04), Color(red: 0.30, green: 0.49, blue: 0.06),
+  Color(red: 0.76, green: 0.25, blue: 0.05), Color(red: 0.43, green: 0.16, blue: 0.85),
   Color(red: 0.75, green: 0.07, blue: 0.24), Color(red: 0.34, green: 0.33, blue: 0.31),
 ]
 
@@ -71,7 +71,7 @@ struct WidgetView: View {
   var body: some View {
     let p = entry.payload
     VStack(alignment: .leading, spacing: 6) {
-      Text(p.title).font(.caption).bold().foregroundColor(palette[0])
+      Text(p.title).font(.caption).bold().foregroundColor(Color(red: 0.31, green: 0.27, blue: 0.90))
       if family == .systemMedium && !p.pro {
         Text(p.locked).font(.subheadline)
       } else if p.items.isEmpty {
@@ -93,7 +93,7 @@ struct WidgetView: View {
       Spacer(minLength: 0)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .containerBackground(for: .widget) { Color(red: 0.965, green: 0.953, blue: 0.918) }
+    .containerBackground(for: .widget) { Color.white }
   }
 }
 

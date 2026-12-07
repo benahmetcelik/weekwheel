@@ -1,8 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'data/chore_repo.dart';
@@ -12,12 +12,13 @@ import 'features/display.dart';
 import 'features/home_screen.dart';
 import 'features/settings_screen.dart';
 import 'features/templates_screen.dart';
+import 'features/ui.dart';
 import 'services/reminder_scheduler.dart';
 import 'services/sfx.dart';
 import 'services/widget_sync.dart';
 import 'strings.dart';
 
-export 'features/display.dart' show buildTheme;
+export 'features/display.dart' show buildTheme, themeBuilder;
 
 const appCoreConfig = AppCoreConfig(
   bundleId: kBundle,
@@ -39,16 +40,17 @@ const appCoreConfig = AppCoreConfig(
 /// Font (SIL OFL) and sound (CC0) notices for the licenses page.
 void registerLicenses() {
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Figtree'], await rootBundle.loadString('assets/fonts/LICENSE-Figtree.txt'));
-    yield LicenseEntryWithLineBreaks(
-      ['Kenney Interface Sounds'],
-      await rootBundle.loadString('assets/Licenses/LICENSE-Kenney-interface-sounds.txt'),
-    );
+    yield LicenseEntryWithLineBreaks([
+      'Plus Jakarta Sans',
+    ], await rootBundle.loadString('assets/fonts/LICENSE-PlusJakartaSans.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Kenney Interface Sounds',
+    ], await rootBundle.loadString('assets/Licenses/LICENSE-Kenney-interface-sounds.txt'));
     yield const LicenseEntryWithLineBreaks(['Open Doodles'], 'Open Doodles by Pablo Stanley, CC0 1.0 (public domain).');
   });
 }
 
-final messengerKey = GlobalKey<ScaffoldMessengerState>();
+final navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,8 +66,10 @@ Future<void> main() async {
     sfx: AudioSfx(),
   );
   state.rebuildReminders();
-  core.iap.onConsumablePurchased = (_) =>
-      messengerKey.currentState?.showSnackBar(SnackBar(content: Text(state.tr('tip_thanks'))));
+  core.iap.onConsumablePurchased = (_) {
+    final context = navigatorKey.currentState?.overlay?.context;
+    if (context != null) toast(context, state.tr('tip_thanks'));
+  };
   runApp(WeekwheelApp(state: state));
 }
 
@@ -80,21 +84,15 @@ class WeekwheelApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Weekwheel',
         debugShowCheckedModeBanner: false,
-        scaffoldMessengerKey: messengerKey,
-        theme: buildTheme(Brightness.light, state.activeTheme),
-        darkTheme: buildTheme(Brightness.dark, state.activeTheme),
+        navigatorKey: navigatorKey,
+        // Material pickers (time, date, licences) follow the same colours.
+        theme: buildTheme(Brightness.light, state.activeTheme).toApproximateMaterialTheme(),
+        darkTheme: buildTheme(Brightness.dark, state.activeTheme).toApproximateMaterialTheme(),
         // Time pickers and formatted times follow the in-app 24 h setting.
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: state.use24h),
-          child: child!,
-        ),
+        builder: themeBuilder(state.activeTheme, use24h: state.use24h),
         locale: state.core.l10n.locale,
         supportedLocales: const [Locale('en'), Locale('tr')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: FLocalizations.localizationsDelegates,
         home: Shell(state: state),
       ),
     );
@@ -116,37 +114,34 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: s.core.l10n,
-      builder: (context, _) => Scaffold(
-        body: IndexedStack(
+      builder: (context, _) => FScaffold(
+        childPad: false,
+        footer: FBottomNavigationBar(
           index: index,
+          onChange: (i) => setState(() => index = i),
           children: [
-            HomeScreen(state: s, onTemplates: () => setState(() => index = 2)),
-            CalendarScreen(state: s),
-            TemplatesScreen(state: s, onAdded: () => setState(() => index = 0)),
-            AppSettingsScreen(state: s),
+            for (final (key, icon) in const [
+              ('nav_home', FLucideIcons.house),
+              ('nav_calendar', FLucideIcons.calendarDays),
+              ('nav_templates', FLucideIcons.copyPlus),
+              ('nav_settings', FLucideIcons.settings),
+            ])
+              FBottomNavigationBarItem(key: Key(key), icon: Icon(icon), label: Text(s.tr(key))),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: (i) => setState(() => index = i),
-          destinations: [
-            NavigationDestination(key: const Key('nav_home'), icon: const Icon(Icons.home_rounded), label: s.tr('nav_home')),
-            NavigationDestination(
-              key: const Key('nav_calendar'),
-              icon: const Icon(Icons.calendar_month_rounded),
-              label: s.tr('nav_calendar'),
-            ),
-            NavigationDestination(
-              key: const Key('nav_templates'),
-              icon: const Icon(Icons.library_add_rounded),
-              label: s.tr('nav_templates'),
-            ),
-            NavigationDestination(
-              key: const Key('nav_settings'),
-              icon: const Icon(Icons.settings_rounded),
-              label: s.tr('nav_settings'),
-            ),
-          ],
+        // The navigation bar below already covers the bottom inset.
+        child: MediaQuery.removePadding(
+          context: context,
+          removeBottom: true,
+          child: IndexedStack(
+            index: index,
+            children: [
+              HomeScreen(state: s, onTemplates: () => setState(() => index = 2)),
+              CalendarScreen(state: s),
+              TemplatesScreen(state: s, onAdded: () => setState(() => index = 0)),
+              AppSettingsScreen(state: s),
+            ],
+          ),
         ),
       ),
     );

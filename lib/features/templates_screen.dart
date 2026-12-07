@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/template_repo.dart';
+import 'display.dart';
 import 'editor_screen.dart';
+import 'ui.dart';
 import 'visuals.dart';
 
 class TemplatesScreen extends StatefulWidget {
@@ -29,13 +32,10 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final n = await s.addFromTemplates(items);
     if (!mounted) return;
     setState(() => picked.clear());
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.tr('added_n', {'n': '$n'}))));
+    toast(context, s.tr('added_n', {'n': '$n'}));
     final paywall = n < items.length;
     if (paywall) {
-      await showModalBottomSheet<void>(
-        context: context,
-        builder: (_) => ProSheet(state: s),
-      );
+      await showSheet<void>(context, (_) => ProSheet(state: s));
     }
     // Natural break #2: after "Add selected" completes; never straight after the paywall sheet.
     if (!paywall) await s.naturalBreak('templates_added');
@@ -46,50 +46,54 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: s,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(title: Text(s.tr('templates_title'))),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
+      builder: (context, _) => FScaffold(
+        childPad: false,
+        header: FHeader(title: Text(s.tr('templates_title'))),
+        footer: FooterButton(
+          child: FButton(
+            builder: wrapLabel,
+            key: const Key('btn_add_selected'),
+            size: .lg,
+            onPress: picked.isEmpty ? null : _add,
+            child: Text(s.tr('add_selected')),
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(Gap.lg),
           children: [
-            Text(s.tr('templates_hint')),
-            const SizedBox(height: 8),
+            Text(s.tr('templates_hint'), style: context.theme.typography.body.sm),
+            const SizedBox(height: Gap.md),
             Wrap(
-              spacing: 8,
+              spacing: Gap.sm,
+              runSpacing: Gap.sm,
               children: [
                 for (final p in s.packs)
-                  ChoiceChip(
+                  Choice(
                     key: Key('pack_${p.code}'),
-                    label: Text(s.tr('pack_${p.code}')),
+                    label: s.tr('pack_${p.code}'),
                     selected: code == p.code,
-                    onSelected: (_) => setState(() {
+                    onPress: () => setState(() {
                       code = p.code;
                       picked.clear();
                     }),
                   ),
               ],
             ),
+            const SizedBox(height: Gap.lg),
             for (final t in pack.chores)
-              CheckboxListTile(
+              FItem(
                 key: Key('tpl_${t.key}'),
-                value: picked.contains(t.key),
-                onChanged: (v) => setState(() => v == true ? picked.add(t.key) : picked.remove(t.key)),
-                secondary: Icon(iconFor(t.icon), color: kPalette[t.color % kPalette.length]),
+                prefix: Icon(iconFor(t.icon), color: kPalette[t.color % kPalette.length]),
                 title: Text(s.tr('tpl_${t.key}')),
                 subtitle: Text(
                   t.nth != null
                       ? '${s.tr('monthly')} · ${s.tr('wd_${t.weekday}')}'
                       : '${t.every == 1 ? s.tr('every_1') : s.tr('every_n', {'n': '${t.every}'})} · ${s.tr('wd_${t.weekday}')}',
                 ),
+                suffix: IgnorePointer(child: FCheckbox(value: picked.contains(t.key))),
+                onPress: () => setState(() => picked.contains(t.key) ? picked.remove(t.key) : picked.add(t.key)),
               ),
           ],
-        ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(12),
-          child: FilledButton(
-            key: const Key('btn_add_selected'),
-            onPressed: picked.isEmpty ? null : _add,
-            child: Text(s.tr('add_selected')),
-          ),
         ),
       ),
     );

@@ -1,9 +1,10 @@
-// Store screenshots from the real widgets with the bundled fonts (Figtree + Material icons).
+// Store screenshots from the real widgets with the bundled fonts (Plus Jakarta Sans, Inter, Lucide).
 // Run: flutter test tools/shots/store_shots_test.dart   -> Store/screenshots/{en,tr}/0N.png (1080x1920)
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,14 @@ Future<void> _font(String family, List<String> files) async {
     l.addFont(Future.value(ByteData.sublistView(File(f).readAsBytesSync())));
   }
   await l.load();
+}
+
+String _lucide() {
+  final home = Platform.environment['PUB_CACHE'] ?? '${Platform.environment['HOME']}/.pub-cache';
+  return Directory('$home/hosted/pub.dev/forui_lucide-0.27.0')
+      .listSync(recursive: true)
+      .firstWhere((f) => f.path.endsWith('.ttf'))
+      .path;
 }
 
 Future<void> _shot(WidgetTester t, String path) async {
@@ -34,7 +43,12 @@ Future<void> _shot(WidgetTester t, String path) async {
 
 void main() {
   setUpAll(() async {
-    await _font('Figtree', [for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Figtree-$w.ttf']);
+    final weights = ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'];
+    await _font('PlusJakartaSans', [for (final w in weights) 'assets/fonts/PlusJakartaSans-$w.ttf']);
+    // forui bundles Inter and the Lucide icon font.
+    const packs = '/Volumes/MacSSD/games/game-center/design-packs/fonts';
+    await _font('packages/forui/Inter', [for (final w in weights) '$packs/inter/Inter-$w.ttf']);
+    await _font('packages/forui_lucide/ForuiLucideIcons', [_lucide()]);
     final sdk = Platform.environment['FLUTTER_ROOT'] ?? '/Volumes/MacSSD/Developer/flutter';
     await _font('MaterialIcons', ['$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
   });
@@ -59,7 +73,7 @@ void main() {
       final row = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('row_${garden.id}_'));
       await t.tap(row.first);
       await _shot(t, '$dir/02.png');
-      await t.tap(find.byType(BackButton));
+      await t.tap(find.byType(FHeaderAction).first);
       await t.pumpAndSettle();
 
       await t.tap(find.byKey(const Key('nav_calendar')));
@@ -76,6 +90,17 @@ void main() {
 
       await t.tap(find.byKey(const Key('nav_settings')));
       await _shot(t, '$dir/05.png');
+
+      // Extra looks for review (dark evening Home, empty Home), not store pictures.
+      await t.tap(find.byKey(const Key('nav_home')));
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      await _shot(t, '/tmp/wwB/$lang-dark.png');
+      for (final c in [...s.chores]) {
+        await s.remove(c.id);
+      }
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await _shot(t, '/tmp/wwB/$lang-empty.png');
     });
   }
 }

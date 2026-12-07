@@ -10,7 +10,7 @@
 
 Weekwheel'e ev işlerinin ne zaman tekrarladığını bir kez söyle, seni bir akşam önceden uyarsın.
 
-• Çark: her iş, hafta çarkında bir halkadır. "Geri dönüşüm iki haftada bir perşembe" düzenini haftalara ve günlere dokunarak çiz, kural formu yok
+• Çark: her iş, hafta çarkında bir halkadır. Aralığı seç ve güne dokun: "geri dönüşüm iki haftada bir perşembe" hazır, kural formu yok
 • Dönüşümlü haftalar: işin bu hafta mı gelecek hafta mı başladığını seç, hep doğru kalır
 • 1, 2, 3, 4, 6 veya 8 haftada bir; ya da ayın ilk, ikinci, üçüncü, dördüncü veya son günü
 • Birleşik Krallık, ABD, Kanada, Avustralya ve Almanya için şablonlar: belediye verisi değil, senin ayarlayacağın genel başlangıç düzenleri

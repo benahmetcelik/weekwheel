@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weekwheel/domain/chore.dart';
 import 'package:weekwheel/features/editor_screen.dart';
@@ -43,13 +43,13 @@ void main() {
     await t.binding.setSurfaceSize(const Size(420, 1200));
     await t.pumpWidget(
       MaterialApp(
-        theme: buildTheme(Brightness.light),
+        builder: themeBuilder(0),
         home: EditorScreen(state: s),
       ),
     );
     await t.tap(find.byKey(const Key('every_2')));
     await t.pump();
-    String next() => (t.widget<ListTile>(find.byKey(const Key('next_date'))).title! as Text).data!;
+    String next() => t.widget<Text>(find.byKey(const Key('next_date'))).data!;
     await t.tap(find.text('This week'));
     await t.pump();
     final thisWeek = next();
@@ -59,6 +59,7 @@ void main() {
     expect(thisWeek, isNot(nextWeek));
     expect(thisWeek, contains('10/12')); // Thu 10 Dec
     expect(nextWeek, contains('17/12')); // Thu 17 Dec
+    await t.pumpAndSettle(const Duration(seconds: 1)); // press animation timers
   });
 
   testWidgets('editor: save writes the chore, asks notification permission once, returns the reminder text', (t) async {
@@ -67,7 +68,7 @@ void main() {
     String? result;
     await t.pumpWidget(
       MaterialApp(
-        theme: buildTheme(Brightness.light),
+        builder: themeBuilder(0),
         home: Builder(
           builder: (c) => TextButton(
             key: const Key('open'),
@@ -120,7 +121,7 @@ void main() {
     await t.binding.setSurfaceSize(const Size(420, 1200));
     await t.pumpWidget(
       MaterialApp(
-        theme: buildTheme(Brightness.light),
+        builder: themeBuilder(0),
         home: EditorScreen(state: s),
       ),
     );
