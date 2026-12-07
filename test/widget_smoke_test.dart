@@ -250,4 +250,30 @@ void main() {
     await t.pump(const Duration(seconds: 10));
     await t.pumpAndSettle();
   });
+
+  testWidgets('toast after "Put out" names the next planned reminder, not the done one', (t) async {
+    // Wednesday 9 Dec 12:00: tonight 18:00 is the reminder for Thursday 10 Dec, already put out.
+    final (s, _) = await makeState(now: DateTime(2026, 12, 9, 12));
+    await s.save(thursday('a')..done = ['2026-12-10']);
+    await t.binding.setSurfaceSize(const Size(420, 900));
+    await t.pumpWidget(WeekwheelApp(state: s));
+    await t.pumpAndSettle();
+    final row = find.byKey(const Key('row_a_2026-12-17'));
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.tap(row);
+    await t.pumpAndSettle();
+    final hint = t.widget<Text>(find.byKey(const Key('wheel_hint')));
+    expect(hint.textAlign, isNot(TextAlign.center));
+    await t.tap(find.byKey(const Key('btn_save')));
+    await t.pumpAndSettle();
+    if (find.byKey(const Key('notif_later')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const Key('notif_later')));
+      await t.pumpAndSettle();
+    }
+    expect(find.textContaining('16 Dec'), findsOneWidget);
+    expect(find.textContaining('Reminder set for Wed 9'), findsNothing);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+  });
 }

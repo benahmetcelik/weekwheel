@@ -83,12 +83,12 @@ class _EditorScreenState extends State<EditorScreen> {
       await showSheet<void>(context, (_) => ProSheet(state: s));
       return;
     }
-    final first = nextOccurrences(c, s.today, 1);
-    final msg = first.isEmpty
+    // Name only a reminder the scheduler would really plan (not a done or already past one).
+    final planned = s.scheduler.plan([c], (_, _) => '', '');
+    final msg = planned.isEmpty
         ? null
         : s.tr('reminder_set', {
-            'when':
-                '${s.formatDate(first.first.subtract(Duration(days: c.remindDaysBefore)))} ${formatMinutes(context, c.remindMinutes, s.use24h)}',
+            'when': '${s.formatDate(dateOnly(planned.first.at))} ${formatMinutes(context, c.remindMinutes, s.use24h)}',
           });
     await askNotificationsOnce(context, s);
     if (!mounted) return;
@@ -165,12 +165,11 @@ class _EditorScreenState extends State<EditorScreen> {
               ),
             ),
             const SizedBox(height: Gap.sm),
-            Center(
-              child: Text(
-                !monthly && c.everyNWeeks > 1 ? '${s.tr('wheel_hint')} ${s.tr('wheel_rings')}' : s.tr('wheel_hint'),
-                textAlign: TextAlign.center,
-                style: type.body.xs.copyWith(color: colors.mutedForeground),
-              ),
+            // Running text: start-aligned (DESIGN_RULES 2), never centred.
+            Text(
+              !monthly && c.everyNWeeks > 1 ? '${s.tr('wheel_hint')} ${s.tr('wheel_rings')}' : s.tr('wheel_hint'),
+              key: const Key('wheel_hint'),
+              style: type.body.xs.copyWith(color: colors.mutedForeground),
             ),
             SectionLabel(s.tr('every_n_weeks')),
             group([
