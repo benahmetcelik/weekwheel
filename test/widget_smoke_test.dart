@@ -1,6 +1,8 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weekwheel/domain/chore.dart';
+import 'package:weekwheel/features/display.dart';
 import 'package:weekwheel/features/editor_screen.dart';
 import 'package:weekwheel/main.dart';
 
@@ -202,6 +204,50 @@ void main() {
     await t.pumpAndSettle();
     expect(s.chores.single.done, isEmpty);
     await t.pump(const Duration(seconds: 10)); // toast timers
+    await t.pumpAndSettle();
+  });
+
+  for (final scale in [1.0, 1.6]) {
+    testWidgets('toasts open below the Home ad banner slot (text scale $scale)', (t) async {
+      final (s, _) = await makeState(now: DateTime(2026, 12, 9, 12));
+      await s.save(thursday('a'));
+      await t.binding.setSurfaceSize(const Size(420, 900));
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pumpWidget(WeekwheelApp(state: s));
+      await t.pumpAndSettle();
+      // CoreBanner draws nothing off-device: reserve the tallest banner from the slot's top.
+      final slot = t.getTopLeft(find.byKey(const Key('banner_slot'))).dy;
+      await t.tap(find.byKey(const Key('btn_put_out')));
+      await t.pump(const Duration(milliseconds: 500));
+      await t.pumpAndSettle();
+      final card = t.getRect(find.byType(FToast));
+      expect(card.top, greaterThanOrEqualTo(slot + kBannerMax), reason: 'slot $slot, toast $card');
+      await t.pump(const Duration(seconds: 10));
+      await t.pumpAndSettle();
+    });
+  }
+
+  testWidgets('saving an edited chore shows the "Reminder set" toast', (t) async {
+    final (s, _) = await makeState(now: DateTime(2026, 12, 7, 12));
+    await s.save(thursday('a'));
+    await t.binding.setSurfaceSize(const Size(420, 900));
+    await t.pumpWidget(WeekwheelApp(state: s));
+    await t.pumpAndSettle();
+    final row = find.byKey(const Key('row_a_2026-12-10'));
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.tap(row);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('btn_save')));
+    await t.pumpAndSettle();
+    // The permission explainer may come first.
+    if (find.byKey(const Key('notif_later')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const Key('notif_later')));
+      await t.pumpAndSettle();
+    }
+    expect(find.textContaining('Reminder set'), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
     await t.pumpAndSettle();
   });
 }

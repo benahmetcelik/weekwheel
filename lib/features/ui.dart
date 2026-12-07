@@ -14,7 +14,8 @@ import 'display.dart';
 Widget wrapLabel(BuildContext _, FButtonStyle _, TextStyle _, IconThemeData _, FCircularProgressStyle _, Widget? child) =>
     Flexible(child: child!);
 
-/// Toasts sit at the top: the ad banner lives at the bottom and a toast over it invites accidental ad taps.
+/// A toast must never cover an ad. Home has its banner under the header, Calendar at the bottom: toasts open
+/// from the top, pushed below the Home banner slot by the toaster padding (see [toastTop]).
 const _toastAt = FToastAlignment.topCenter;
 
 void toast(BuildContext context, String text) =>

@@ -90,6 +90,13 @@ String formatMinutes(BuildContext context, int minutes, bool use24h) => Material
   alwaysUse24HourFormat: use24h,
 );
 
+/// Tallest anchored adaptive banner AdMob serves.
+const kBannerMax = 90.0;
+
+/// Toasts open below the Home ad banner: header + tallest banner + a gap, measured from the safe area.
+/// The space is reserved even before the ad loads, so a late ad never slides under an open toast.
+double toastTop(TextScaler scale) => 40 + scale.scale(24) + kBannerMax + 8;
+
 Widget Function(BuildContext, Widget?) themeBuilder(int accent, {bool? use24h}) => (context, child) {
   final theme = buildTheme(Theme.brightnessOf(context), accent);
   final media = MediaQuery.of(context);
@@ -97,7 +104,10 @@ Widget Function(BuildContext, Widget?) themeBuilder(int accent, {bool? use24h}) 
     data: media.copyWith(alwaysUse24HourFormat: use24h ?? media.alwaysUse24HourFormat),
     child: FTheme(
       data: theme,
-      child: FToaster(child: FTooltipGroup(child: child!)),
+      child: FToaster(
+        style: .delta(padding: .value(EdgeInsets.fromLTRB(20, toastTop(media.textScaler), 20, 15))),
+        child: FTooltipGroup(child: child!),
+      ),
     ),
   );
 };

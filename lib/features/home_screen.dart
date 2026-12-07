@@ -110,8 +110,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
           child: Column(
             children: [
-              // Banner under the header, far from the bottom button.
-              CoreBanner(adsRemoved: s.adsRemoved),
+              // Banner under the header, far from the bottom button. Toasts open below this slot.
+              KeyedSubtree(key: const Key('banner_slot'), child: CoreBanner(adsRemoved: s.adsRemoved)),
               if (!s.notifGranted && !empty)
                 Padding(
                   key: const Key('notif_off'),
@@ -341,7 +341,12 @@ class _Row extends StatelessWidget {
     final done = o.chore.done.contains(dateKey(o.date));
     return FTappable(
       key: Key('row_${o.chore.id}_${dateKey(o.date)}'),
-      onPress: () => pushPage<String>(context, EditorScreen(state: s, chore: o.chore)),
+      onPress: () async {
+        // The row can be rebuilt away by the edit (new date), so the toast uses the navigator's context.
+        final navigator = Navigator.of(context);
+        final msg = await pushPage<String>(context, EditorScreen(state: s, chore: o.chore));
+        if (msg != null && msg.isNotEmpty && navigator.mounted) toast(navigator.overlay!.context, msg);
+      },
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: colors.border)),
