@@ -33,6 +33,8 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     if (!mounted) return;
     setState(() => picked.clear());
     toast(context, s.tr('added_n', {'n': '$n'}));
+    await askNotificationsOnce(context, s);
+    if (!mounted) return;
     final paywall = n < items.length;
     if (paywall) {
       await showSheet<void>(context, (_) => ProSheet(state: s));

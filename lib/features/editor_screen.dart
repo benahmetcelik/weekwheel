@@ -85,34 +85,9 @@ class _EditorScreenState extends State<EditorScreen> {
             'when':
                 '${s.formatDate(first.first.subtract(Duration(days: c.remindDaysBefore)))} ${formatMinutes(context, c.remindMinutes, s.use24h)}',
           });
-    if (!s.notifAsked) await _askNotifications();
+    await askNotificationsOnce(context, s);
     if (!mounted) return;
     Navigator.of(context).pop(msg ?? '');
-  }
-
-  Future<void> _askNotifications() async {
-    final yes = await showAppDialog<bool>(
-      context,
-      (ctx) => [
-        Text(s.tr('notif_perm_why'), style: ctx.theme.typography.body.sm),
-        const SizedBox(height: Gap.lg),
-        FButton(
-          builder: wrapLabel,
-          key: const Key('notif_allow'),
-          onPress: () => Navigator.pop(ctx, true),
-          child: Text(s.tr('notif_allow')),
-        ),
-        const SizedBox(height: Gap.sm),
-        FButton(
-          builder: wrapLabel,
-          key: const Key('notif_later'),
-          variant: .outline,
-          onPress: () => Navigator.pop(ctx, false),
-          child: Text(s.tr('notif_later')),
-        ),
-      ],
-    );
-    if (yes == true) await s.askNotifications();
   }
 
   @override
@@ -388,6 +363,7 @@ class ProSheet extends StatelessWidget {
             builder: wrapLabel,
             key: const Key('btn_watch_slot'),
             variant: .outline,
+            prefix: const Icon(FLucideIcons.circlePlay),
             onPress: () async {
               final ok = await s.watchForSlot();
               if (ok && context.mounted) Navigator.pop(context);

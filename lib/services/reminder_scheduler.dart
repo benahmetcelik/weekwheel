@@ -22,11 +22,16 @@ class PendingReminder {
 abstract class ReminderNotifier {
   Future<bool> requestPermission();
 
+  /// Whether the system currently lets us notify; null when it cannot be told.
+  Future<bool?> enabled();
+
   /// [sound] is one of `kChimes` (Android raw resource / iOS bundle file name without extension).
   Future<void> replaceAll(List<PendingReminder> list, {String sound = 'chime_soft'});
 }
 
 class NoopReminderNotifier implements ReminderNotifier {
+  @override
+  Future<bool?> enabled() async => null;
   @override
   Future<bool> requestPermission() async => false;
   @override
@@ -94,6 +99,23 @@ class LocalReminderNotifier implements ReminderNotifier {
       ),
     );
     _init = true;
+  }
+
+  @override
+  Future<bool?> enabled() async {
+    if (!_mobile) return null;
+    try {
+      await _ensure();
+      if (Platform.isAndroid) {
+        return await _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+            ?.areNotificationsEnabled();
+      }
+      final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      return (await ios?.checkPermissions())?.isEnabled;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

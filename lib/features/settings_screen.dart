@@ -63,6 +63,7 @@ class AppSettingsScreen extends StatelessWidget {
     final ok = await state.importFrom(text);
     if (!context.mounted) return;
     toast(context, state.tr(ok ? 'backup_done' : 'backup_invalid'));
+    if (ok) await askNotificationsOnce(context, state);
   }
 
   Future<void> _pickTime(BuildContext context) async {
@@ -346,6 +347,7 @@ class _LockedTheme extends StatelessWidget {
           builder: wrapLabel,
           key: const Key('theme_watch'),
           variant: .outline,
+          prefix: const Icon(FLucideIcons.circlePlay),
           onPress: () async {
             final ok = await s.watchForTheme(index);
             if (!context.mounted) return;

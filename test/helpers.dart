@@ -15,6 +15,9 @@ class FakeNotifier implements ReminderNotifier {
   int replaceCalls = 0;
   String sound = '';
   bool grant = true;
+  bool? system;
+  @override
+  Future<bool?> enabled() async => system;
   @override
   Future<bool> requestPermission() async => grant;
   @override

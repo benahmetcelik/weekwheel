@@ -48,7 +48,7 @@ void main() {
   });
 
   testWidgets('Home: the Add chore button sits above the ad banner slot, never over it', (t) async {
-    final (s, _) = await makeState();
+    final (s, _) = await makeState(now: DateTime(2026, 12, 9, 12));
     await s.save(thursday('a'));
     await t.binding.setSurfaceSize(const Size(420, 900));
     await t.pumpWidget(WeekwheelApp(state: s));

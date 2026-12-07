@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app_state.dart';
 import 'display.dart';
 
 /// Small shared pieces built from Forui components.
@@ -15,6 +16,24 @@ Widget wrapLabel(BuildContext _, FButtonStyle _, TextStyle _, IconThemeData _, F
 
 void toast(BuildContext context, String text) =>
     showFToast(context: context, title: Text(text), duration: const Duration(seconds: 3));
+
+/// A toast with an "Undo" button.
+void undoToast(BuildContext context, String text, String undo, VoidCallback onUndo) => showFToast(
+  context: context,
+  title: Text(text),
+  duration: const Duration(seconds: 6),
+  suffixBuilder: (context, entry) => FButton(
+    key: const Key('toast_undo'),
+    variant: .outline,
+    size: .sm,
+    mainAxisSize: MainAxisSize.min,
+    onPress: () {
+      entry.dismiss();
+      onUndo();
+    },
+    child: Text(undo),
+  ),
+);
 
 Future<T?> pushPage<T>(BuildContext context, Widget page) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
@@ -44,6 +63,34 @@ Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder) => showFShe
     );
   },
 );
+
+/// GDD §5: pre-explainer, then the system permission prompt. Asked once, after the first chores are saved
+/// (editor, templates or backup import); the Home banner covers a "no".
+Future<void> askNotificationsOnce(BuildContext context, AppState s) async {
+  if (s.notifAsked || s.notifGranted || s.chores.isEmpty) return;
+  final yes = await showAppDialog<bool>(
+    context,
+    (ctx) => [
+      Text(s.tr('notif_perm_why'), style: ctx.theme.typography.body.sm),
+      const SizedBox(height: Gap.lg),
+      FButton(
+        builder: wrapLabel,
+        key: const Key('notif_allow'),
+        onPress: () => Navigator.pop(ctx, true),
+        child: Text(s.tr('notif_allow')),
+      ),
+      const SizedBox(height: Gap.sm),
+      FButton(
+        builder: wrapLabel,
+        key: const Key('notif_later'),
+        variant: .outline,
+        onPress: () => Navigator.pop(ctx, false),
+        child: Text(s.tr('notif_later')),
+      ),
+    ],
+  );
+  if (yes == true) await s.askNotifications();
+}
 
 /// A compact pick button (interval, weekday, country). Filled when selected.
 class Choice extends StatelessWidget {

@@ -33,6 +33,11 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('btn_add_selected')));
     await t.pumpAndSettle();
+    // GDD §5: the template path asks for notifications too.
+    expect(s.notifAsked, isFalse);
+    await t.tap(find.byKey(const Key('notif_allow')));
+    await t.pumpAndSettle();
+    expect(s.notifGranted, isTrue);
     expect(s.chores.length, 2);
     expect(n.pending, isNotEmpty);
     expect(find.byKey(const Key('hero')), findsOneWidget);
@@ -57,8 +62,8 @@ void main() {
     await t.pump();
     final nextWeek = next();
     expect(thisWeek, isNot(nextWeek));
-    expect(thisWeek, contains('10/12')); // Thu 10 Dec
-    expect(nextWeek, contains('17/12')); // Thu 17 Dec
+    expect(thisWeek, contains('10 Dec'));
+    expect(nextWeek, contains('17 Dec'));
     await t.pumpAndSettle(const Duration(seconds: 1)); // press animation timers
   });
 
@@ -146,5 +151,57 @@ void main() {
     await t.tap(find.byKey(const Key('import_ok')));
     await t.pumpAndSettle();
     expect(find.textContaining('not valid'), findsOneWidget);
+  });
+
+  testWidgets('a refused permission leaves the "reminders off" banner on Home', (t) async {
+    final (s, n) = await makeState();
+    n.grant = false;
+    await s.save(thursday('a'));
+    await t.binding.setSurfaceSize(const Size(420, 900));
+    await t.pumpWidget(WeekwheelApp(state: s));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('notif_off')), findsOneWidget);
+    n.system = true; // turned on in system settings
+    await s.rebuildReminders();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('notif_off')), findsNothing);
+  });
+
+  testWidgets('"Put out" is not offered for a collection days away', (t) async {
+    final (s, _) = await makeState(now: DateTime(2026, 12, 7, 12)); // Monday, chore on Thursday
+    await s.save(thursday('a'));
+    await t.binding.setSurfaceSize(const Size(420, 900));
+    await t.pumpWidget(WeekwheelApp(state: s));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('btn_put_out')), findsNothing);
+  });
+
+  testWidgets('"Put out" can be undone from the toast and from the row', (t) async {
+    final (s, n) = await makeState(now: DateTime(2026, 12, 9, 12)); // Wednesday
+    await s.save(thursday('a'));
+    await t.binding.setSurfaceSize(const Size(420, 900));
+    await t.pumpWidget(WeekwheelApp(state: s));
+    await t.pumpAndSettle();
+    final before = n.pending.length;
+    Future<void> putOut() async {
+      await t.tap(find.byKey(const Key('btn_put_out')));
+      await t.pump(const Duration(milliseconds: 500));
+      await t.pumpAndSettle();
+      expect(s.chores.single.done, ['2026-12-10']);
+      expect(find.byKey(const Key('btn_put_out')), findsNothing);
+    }
+
+    await putOut();
+    await t.tap(find.byKey(const Key('toast_undo')));
+    await t.pumpAndSettle();
+    expect(s.chores.single.done, isEmpty);
+    expect(n.pending.length, before);
+
+    await putOut();
+    await t.tap(find.byKey(const Key('undo_a_2026-12-10')));
+    await t.pumpAndSettle();
+    expect(s.chores.single.done, isEmpty);
+    await t.pump(const Duration(seconds: 10)); // toast timers
+    await t.pumpAndSettle();
   });
 }

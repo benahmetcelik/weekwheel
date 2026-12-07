@@ -77,12 +77,23 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     String body(String name, DateTime d) => tr('notif_body', {'name': name, 'date': formatDate(d)});
     await scheduler.rebuild(chores, body, tr('notif_title'), sound: kChimes[chime]);
     await syncWidgets();
+    await refreshPermission();
+  }
+
+  /// The user can change the permission in system settings, so the banner follows the system.
+  Future<void> refreshPermission() async {
+    final on = await scheduler.notifier.enabled();
+    if (on == null || on == notifGranted) return;
+    notifGranted = on;
+    await core.storage.setBool('ww.notif_granted', on);
+    notifyListeners();
   }
 
   /// Pushes the next chores to the home-screen widgets (free: one small; Pro: more + medium).
   Future<void> syncWidgets() => widgets.push(encodePayload(widgetPayload(chores: chores, today: today, pro: isPro, tr: tr)));
 
-  String formatDate(DateTime d) => '${tr('wd_${d.weekday}')} ${d.day}/${d.month}';
+  /// Month as a word, so "10 Dec" cannot be read as 12 October anywhere.
+  String formatDate(DateTime d) => '${tr('wd_${d.weekday}')} ${d.day} ${tr('mon_${d.month}')}';
 
   /// "Tomorrow", "Today", "in N days" for [d] relative to today.
   String relative(DateTime d) {

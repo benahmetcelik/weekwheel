@@ -56,7 +56,8 @@ void main() {
   for (final lang in ['en', 'tr']) {
     testWidgets('store screenshots $lang', (t) async {
       // Wednesday evening, 9 Dec 2026: Thursday is bin day.
-      final (s, _) = await makeState(now: DateTime(2026, 12, 9, 19, 30));
+      final (s, n) = await makeState(now: DateTime(2026, 12, 9, 19, 30));
+      n.system = true; // reminders allowed
       await s.core.l10n.setPreference(lang);
       final uk = loadPacksSync().firstWhere((p) => p.code == 'uk');
       await s.addFromTemplates(uk.chores.take(5).toList());

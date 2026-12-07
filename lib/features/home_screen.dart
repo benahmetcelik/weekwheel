@@ -43,7 +43,13 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final o in due) {
       await s.toggleDone(o.chore, o.date);
     }
-    if (mounted) setState(() => popping = false);
+    if (!mounted) return;
+    setState(() => popping = false);
+    undoToast(context, s.tr('put_out_done'), s.tr('undo'), () async {
+      for (final o in due) {
+        if (o.chore.done.contains(dateKey(o.date))) await s.toggleDone(o.chore, o.date);
+      }
+    });
   }
 
   @override
@@ -82,7 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(s.tr('pick_template')),
                   ),
                 )
-              : next == null
+              : next == null || next.date.difference(s.today).inDays > 1
+              // Only today's or tomorrow's collection can be ticked off.
               ? null
               : FooterButton(
                   child: FButton(
@@ -105,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               // Banner under the header, far from the bottom button.
               CoreBanner(adsRemoved: s.adsRemoved),
-              if (s.notifAsked && !s.notifGranted && !empty)
+              if (!s.notifGranted && !empty)
                 Padding(
                   key: const Key('notif_off'),
                   padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm),
@@ -353,7 +360,17 @@ class _Row extends StatelessWidget {
                   style: type.body.sm.copyWith(decoration: done ? TextDecoration.lineThrough : null),
                 ),
               ),
-              if (done) const Icon(FLucideIcons.circleCheck, size: 18, semanticLabel: 'done'),
+              if (done)
+                // A ticked collection can be taken back: its reminder returns with it.
+                FButton(
+                  key: Key('undo_${o.chore.id}_${dateKey(o.date)}'),
+                  variant: .ghost,
+                  size: .sm,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: () => s.toggleDone(o.chore, o.date),
+                  prefix: const Icon(FLucideIcons.undo2),
+                  child: Text(s.tr('undo')),
+                ),
               const SizedBox(width: Gap.md),
               ColorDot(o.chore.color),
             ],
