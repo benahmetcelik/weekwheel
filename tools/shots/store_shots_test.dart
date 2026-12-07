@@ -82,6 +82,10 @@ void main() {
       await t.tap(find.byKey(const Key('cal_day_10')));
       await _shot(t, '$dir/03.png');
 
+      // A user with the two main bins only, so the ticked template is a new one.
+      for (final c in s.chores.skip(2).toList()) {
+        await s.remove(c.id);
+      }
       await t.tap(find.byKey(const Key('nav_templates')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('pack_uk')));
@@ -90,6 +94,9 @@ void main() {
       await _shot(t, '$dir/04.png');
 
       await t.tap(find.byKey(const Key('nav_settings')));
+      await t.pumpAndSettle();
+      // Scroll so the whole Pro description is readable.
+      await t.drag(find.text(lang == 'tr' ? 'Genel' : 'General'), const Offset(0, -56));
       await _shot(t, '$dir/05.png');
 
       // Extra looks for review (dark evening Home, empty Home), not store pictures.
