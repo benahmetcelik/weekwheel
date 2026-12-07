@@ -1,9 +1,9 @@
-import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import 'app_banner.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
 import 'display.dart';
@@ -111,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             children: [
               // Banner under the header, far from the bottom button. Toasts open below this slot.
-              KeyedSubtree(key: const Key('banner_slot'), child: CoreBanner(adsRemoved: s.adsRemoved)),
+              KeyedSubtree(key: const Key('banner_slot'), child: AppBanner(adsRemoved: s.adsRemoved)),
               if (!s.notifGranted && !empty)
                 Padding(
                   key: const Key('notif_off'),

@@ -1,8 +1,8 @@
-import 'package:app_core/app_core.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import 'app_banner.dart';
 import '../domain/chore.dart';
 import '../domain/occurrence_engine.dart';
 import 'display.dart';
@@ -141,7 +141,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ],
                       ),
               ),
-              CoreBanner(adsRemoved: s.adsRemoved),
+              AppBanner(adsRemoved: s.adsRemoved),
             ],
           ),
         );

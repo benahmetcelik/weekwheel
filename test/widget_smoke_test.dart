@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weekwheel/domain/chore.dart';
 import 'package:weekwheel/features/display.dart';
 import 'package:weekwheel/features/editor_screen.dart';
+import 'package:weekwheel/features/templates_screen.dart';
 import 'package:weekwheel/main.dart';
 
 import 'helpers.dart';
@@ -43,6 +44,20 @@ void main() {
     expect(s.chores.length, 2);
     expect(n.pending, isNotEmpty);
     expect(find.byKey(const Key('hero')), findsOneWidget);
+  });
+
+  testWidgets('Templates marks the ones already added', (t) async {
+    final (s, _) = await makeState();
+    await t.binding.setSurfaceSize(const Size(420, 900));
+    await s.addFromTemplates([s.packs.firstWhere((p) => p.code == 'generic').chores.first]);
+    await t.pumpWidget(
+      MaterialApp(
+        builder: themeBuilder(0),
+        home: TemplatesScreen(state: s),
+      ),
+    );
+    await t.pump();
+    expect(find.textContaining('Already added'), findsOneWidget);
   });
 
   testWidgets('editor: anchor toggle changes the next date by one week', (t) async {

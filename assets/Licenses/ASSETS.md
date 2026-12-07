@@ -2,7 +2,7 @@
 
 | Asset | Source | Author | License |
 |---|---|---|---|
-| App icon (`assets/Art/Icon.png`, mipmaps + adaptive pair, iOS AppIcon, `Store/graphics/icon_512.png`) | `design-packs/tools/make_icon.py`: Material Symbols glyphs `notifications`, `delete` on a flat indigo `#4F46E5` ground (see Store/icon_brief.md) | Google (glyphs) / WebKedi (composition) | Apache License 2.0 (Material Symbols) |
+| App icon (`assets/Art/Icon.png`, mipmaps + adaptive pair, iOS AppIcon, `Store/graphics/icon_512.png`) | `design-packs/tools/make_icon.py`: Material Symbols glyphs `notifications`, `delete` on a one-hue indigo `#4F46E5` ground with a soft spot light (see Store/icon_brief.md) | Google (glyphs) / WebKedi (composition) | Apache License 2.0 (Material Symbols) |
 | Heading font Plus Jakarta Sans 400–800 (`assets/fonts/`, license `assets/fonts/LICENSE-PlusJakartaSans.txt`) | design-packs/fonts/plusjakartasans, https://github.com/tokotype/PlusJakartaSans | Tokotype | SIL OFL 1.1 |
 | In-app icons (`FLucideIcons`) | Lucide via `forui_lucide`, https://lucide.dev | Lucide contributors | ISC |
 | Body font Inter, UI components | `forui` 0.27.7, https://forui.dev | Inter: Rasmus Andersson; Forui: Duobase | SIL OFL 1.1 / MIT |

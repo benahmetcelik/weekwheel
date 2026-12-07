@@ -88,9 +88,11 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                 prefix: Icon(iconFor(t.icon), color: kPalette[t.color % kPalette.length]),
                 title: Text(s.tr('tpl_${t.key}')),
                 subtitle: Text(
-                  t.nth != null
-                      ? '${s.tr('monthly')} · ${s.tr('wd_${t.weekday}')}'
-                      : '${t.every == 1 ? s.tr('every_1') : s.tr('every_n', {'n': '${t.every}'})} · ${s.tr('wd_${t.weekday}')}',
+                  [
+                    if (s.chores.any((c) => c.name == s.tr('tpl_${t.key}'))) s.tr('tpl_added'),
+                    t.nth != null ? s.tr('monthly') : (t.every == 1 ? s.tr('every_1') : s.tr('every_n', {'n': '${t.every}'})),
+                    s.tr('wd_${t.weekday}'),
+                  ].join(' · '),
                 ),
                 suffix: IgnorePointer(child: FCheckbox(value: picked.contains(t.key))),
                 onPress: () => setState(() => picked.contains(t.key) ? picked.remove(t.key) : picked.add(t.key)),
