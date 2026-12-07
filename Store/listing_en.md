@@ -10,7 +10,7 @@
 
 Tell Weekwheel once when your household chores repeat, and it reminds you the evening before.
 
-• The Wheel: every chore is a ring on a week wheel. Pick the interval and tap the days to set "recycling every second Thursday", no rule forms
+• The Wheel: weekday names around the rim, one ring per week of the cycle. Pick the interval and tap the days to set "recycling every second Thursday", no rule forms
 • Alternating weeks done right: pick whether the chore is on this week or next, and it stays in step
 • Every 1, 2, 3, 4, 6 or 8 weeks, or monthly on the first, second, third, fourth or last weekday
 • Template packs for the UK, US, Canada, Australia and Germany: generic starter patterns you adjust, not council data

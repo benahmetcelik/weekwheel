@@ -14,12 +14,16 @@ import 'display.dart';
 Widget wrapLabel(BuildContext _, FButtonStyle _, TextStyle _, IconThemeData _, FCircularProgressStyle _, Widget? child) =>
     Flexible(child: child!);
 
+/// Toasts sit at the top: the ad banner lives at the bottom and a toast over it invites accidental ad taps.
+const _toastAt = FToastAlignment.topCenter;
+
 void toast(BuildContext context, String text) =>
-    showFToast(context: context, title: Text(text), duration: const Duration(seconds: 3));
+    showFToast(context: context, alignment: _toastAt, title: Text(text), duration: const Duration(seconds: 3));
 
 /// A toast with an "Undo" button.
 void undoToast(BuildContext context, String text, String undo, VoidCallback onUndo) => showFToast(
   context: context,
+  alignment: _toastAt,
   title: Text(text),
   duration: const Duration(seconds: 6),
   suffixBuilder: (context, entry) => FButton(

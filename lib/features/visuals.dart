@@ -36,34 +36,74 @@ const kIcons = <String, IconData>{
 
 IconData iconFor(String k) => kIcons[k] ?? FLucideIcons.trash2;
 
-/// The wheel: one ring per week of the cycle, 7 day segments each. Filled = chore happens.
-class WheelPainter extends CustomPainter {
-  WheelPainter(this.chore, this.color, this.onSurface, {this.progress = 1, this.order = const [1, 2, 3, 4, 5, 6, 7]});
-  final Chore chore;
+/// First day of the week the wheel's outer ring shows (follows the week-start setting).
+DateTime wheelWeekStart(DateTime today, int firstWeekday) =>
+    dateOnly(today).subtract(Duration(days: (today.weekday - firstWeekday + 7) % 7));
 
-  /// Weekday shown in each segment, clockwise from 12 o'clock (follows the week-start setting).
-  final List<int> order;
+/// Whether the segment of weekday index [i] on ring [week] is filled. Ring 0 (outer) is this week.
+bool wheelFilled(Chore c, DateTime weekStart, int week, int i) {
+  final d = weekStart.add(Duration(days: 7 * week + i));
+  return c.monthlyNth != null ? c.weekdays.first == d.weekday : patternHits(c, d);
+}
+
+/// The wheel: weekday names around the rim, one ring per week of the cycle (outer = this week),
+/// 7 day segments each. Filled = the chore falls on that day.
+class WheelPainter extends CustomPainter {
+  WheelPainter(
+    this.chore,
+    this.color,
+    this.onSurface, {
+    required this.weekStart,
+    required this.labels,
+    required this.labelStyle,
+    this.textScaler = TextScaler.noScaling,
+  });
+  final Chore chore;
   final Color color, onSurface;
-  final double progress;
+  final DateTime weekStart;
+
+  /// Weekday names, clockwise from 12 o'clock, in the order of [weekStart].
+  final List<String> labels;
+  final TextStyle labelStyle;
+  final TextScaler textScaler;
+
+  static const labelBand = 30.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     final weeks = chore.monthlyNth != null ? 1 : chore.everyNWeeks;
     final c = size.center(Offset.zero);
-    final maxR = math.min(size.width, size.height) / 2 - 2;
+    final outer = math.min(size.width, size.height) / 2;
+    final maxR = outer - labelBand;
     final ringW = maxR / (weeks + 1.2);
-    for (var w = 0; w < weeks; w++) {
-      final r = maxR - w * ringW - ringW / 2;
-      for (var i = 0; i < 7; i++) {
-        final d = order[i];
-        final start = -math.pi / 2 + i * 2 * math.pi / 7;
-        final on = chore.monthlyNth != null ? chore.weekdays.first == d : (w == 0 && chore.weekdays.contains(d));
+    const slice = 2 * math.pi / 7;
+    for (var i = 0; i < 7; i++) {
+      final start = -math.pi / 2 + i * slice;
+      var any = false;
+      for (var w = 0; w < weeks; w++) {
+        final on = wheelFilled(chore, weekStart, w, i);
+        any |= on;
         final p = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = ringW * 0.8
-          ..color = on ? color.withValues(alpha: progress.clamp(0.2, 1)) : onSurface.withValues(alpha: 0.12);
-        canvas.drawArc(Rect.fromCircle(center: c, radius: r), start + 0.03, 2 * math.pi / 7 - 0.06, false, p);
+          ..color = on ? color : onSurface.withValues(alpha: 0.12);
+        canvas.drawArc(Rect.fromCircle(center: c, radius: maxR - w * ringW - ringW / 2), start + 0.03, slice - 0.06, false, p);
       }
+      final text = TextPainter(
+        text: TextSpan(
+          text: labels[i],
+          style: labelStyle.copyWith(
+            color: onSurface.withValues(alpha: any ? 1 : 0.65),
+            fontWeight: any ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+      )..layout();
+      final mid = start + slice / 2;
+      final at = c + Offset(math.cos(mid), math.sin(mid)) * (outer - labelBand / 2 + 1);
+      text.paint(canvas, at - Offset(text.width / 2, text.height / 2));
+      text.dispose();
     }
   }
 

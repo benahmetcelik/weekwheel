@@ -22,7 +22,6 @@ class EditorScreen extends StatefulWidget {
 class _EditorScreenState extends State<EditorScreen> {
   late Chore c;
   late TextEditingController name;
-  bool nextWeek = false;
   AppState get s => widget.state;
 
   @override
@@ -30,7 +29,6 @@ class _EditorScreenState extends State<EditorScreen> {
     super.initState();
     c = widget.chore?.copy() ?? Chore(id: s.newId(), name: '', anchorDate: s.today, remindMinutes: s.remindMinutes);
     name = TextEditingController(text: c.name);
-    nextWeek = mondayOf(c.anchorDate).isAfter(mondayOf(s.today));
   }
 
   @override
@@ -39,10 +37,17 @@ class _EditorScreenState extends State<EditorScreen> {
     super.dispose();
   }
 
-  void _setAnchor(bool next) {
-    nextWeek = next;
-    c.anchorDate = s.today.add(Duration(days: next ? 7 : 0));
+  static const _wheelSize = 260.0;
+
+  DateTime get _weekStart => wheelWeekStart(s.today, s.weekDays.first);
+
+  /// The first selected weekday inside the wheel's ring [week] (0 = this week, 1 = next week).
+  DateTime _dayInWeek(int week) {
+    final i = s.weekDays.indexWhere(c.weekdays.contains);
+    return _weekStart.add(Duration(days: 7 * week + i));
   }
+
+  void _setAnchor(bool next) => c.anchorDate = _dayInWeek(next ? 1 : 0);
 
   /// Tapping a wheel segment toggles that weekday (same rules as the day chips).
   void _tapWheel(Offset p, Size size) {
@@ -138,22 +143,34 @@ class _EditorScreenState extends State<EditorScreen> {
             const SizedBox(height: Gap.lg),
             Center(
               child: SizedBox(
-                width: 180,
-                height: 180,
+                width: _wheelSize,
+                height: _wheelSize,
                 child: GestureDetector(
                   key: const Key('wheel_tap'),
                   behavior: HitTestBehavior.opaque,
-                  onTapDown: (t) => _tapWheel(t.localPosition, const Size(180, 180)),
+                  onTapDown: (t) => _tapWheel(t.localPosition, const Size.square(_wheelSize)),
                   child: CustomPaint(
                     key: const Key('wheel'),
-                    painter: WheelPainter(c, color, colors.foreground, order: s.weekDays),
+                    painter: WheelPainter(
+                      c,
+                      color,
+                      colors.foreground,
+                      weekStart: _weekStart,
+                      labels: [for (final d in s.weekDays) s.tr('wd_$d')],
+                      labelStyle: type.body.xs,
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                    ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: Gap.sm),
             Center(
-              child: Text(s.tr('wheel_hint'), style: type.body.xs.copyWith(color: colors.mutedForeground)),
+              child: Text(
+                !monthly && c.everyNWeeks > 1 ? '${s.tr('wheel_hint')} ${s.tr('wheel_rings')}' : s.tr('wheel_hint'),
+                textAlign: TextAlign.center,
+                style: type.body.xs.copyWith(color: colors.mutedForeground),
+              ),
             ),
             SectionLabel(s.tr('every_n_weeks')),
             group([
@@ -215,7 +232,7 @@ class _EditorScreenState extends State<EditorScreen> {
                   for (final next in const [false, true])
                     Choice(
                       label: s.tr(next ? 'anchor_next_week' : 'anchor_this_week'),
-                      selected: nextWeek == next,
+                      selected: patternHits(c, _dayInWeek(next ? 1 : 0)),
                       onPress: () => setState(() => _setAnchor(next)),
                     ),
                 ]),

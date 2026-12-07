@@ -71,7 +71,8 @@ class _MoreAppsPageState extends State<MoreAppsPage> {
                     errorBuilder: (_, _, _) => const Icon(FLucideIcons.gamepad2),
                   ),
                   title: Text(g.titleFor(l10n.code)),
-                  subtitle: Text(g.taglineFor(l10n.code)),
+                  // Shared feed texts: shown whole, in the app's calm voice (no exclamation marks).
+                  subtitle: Text(g.taglineFor(l10n.code).replaceAll('!', '.'), maxLines: 4),
                   onPress: () {
                     final u = g.storeUri(ios: ios);
                     if (u != null) Gate.openExternal(context, l10n, u);
