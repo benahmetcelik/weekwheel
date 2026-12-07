@@ -32,7 +32,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final n = await s.addFromTemplates(items);
     if (!mounted) return;
     setState(() => picked.clear());
-    toast(context, s.tr('added_n', {'n': '$n'}));
+    toast(context, s.tr(n == 1 ? 'added_1' : 'added_n', {'n': '$n'}));
     await askNotificationsOnce(context, s);
     if (!mounted) return;
     final paywall = n < items.length;
